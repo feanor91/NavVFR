@@ -1348,10 +1348,4 @@
   <data name="Countries_Chargement_des_espaces_aeriens" xml:space="preserve"><value>Chargement des espaces aériens ({0})…</value></data>
   <data name="Countries_Chargement_des_espaces_aeriens_n" xml:space="preserve"><value>Chargement des espaces aériens : {0} ({1}/{2})…</value></data>
   <data name="Countries_Echec" xml:space="preserve"><value>{0} pays non chargé(s) : {1} (réessaie avec « Recharger »).</value></data>
-  <data name="Ui_Envoyer_le_plan_a_MSFS" xml:space="preserve"><value>Envoyer le plan à MSFS</value></data>
-  <data name="Ui_Envoyer_le_plan_a_MSFS_tooltip" xml:space="preserve"><value>Charge la route dans MSFS comme plan de vol de l'avion (GPS), sans passer par un fichier à ouvrir à la main. MSFS doit être lancé, avion chargé.</value></data>
-  <data name="Sim_Plan_envoye_a_MSFS" xml:space="preserve"><value>Plan envoyé à MSFS : vérifie-le dans le GPS de l'avion.</value></data>
-  <data name="Sim_Envoi_impossible_SimConnect_dll" xml:space="preserve"><value>Envoi impossible : SimConnect.dll est introuvable (voir le README).</value></data>
-  <data name="Sim_Envoi_impossible_MSFS_absent" xml:space="preserve"><value>Envoi impossible : MSFS n'est pas lancé.</value></data>
-  <data name="Sim_MSFS_a_refuse_le_plan" xml:space="preserve"><value>MSFS a refusé le plan (code {0}). Enregistre-le en .pln et charge-le depuis MSFS.</value></data>
 </root>

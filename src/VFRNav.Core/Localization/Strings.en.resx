@@ -1348,10 +1348,4 @@
   <data name="Countries_Chargement_des_espaces_aeriens" xml:space="preserve"><value>Loading airspaces ({0})…</value></data>
   <data name="Countries_Chargement_des_espaces_aeriens_n" xml:space="preserve"><value>Loading airspaces: {0} ({1}/{2})…</value></data>
   <data name="Countries_Echec" xml:space="preserve"><value>{0} countr(y/ies) not loaded: {1} (try "Reload").</value></data>
-  <data name="Ui_Envoyer_le_plan_a_MSFS" xml:space="preserve"><value>Send plan to MSFS</value></data>
-  <data name="Ui_Envoyer_le_plan_a_MSFS_tooltip" xml:space="preserve"><value>Loads the route into MSFS as the aircraft's flight plan (GPS), without opening a file by hand. MSFS must be running with an aircraft loaded.</value></data>
-  <data name="Sim_Plan_envoye_a_MSFS" xml:space="preserve"><value>Plan sent to MSFS: check it in the aircraft's GPS.</value></data>
-  <data name="Sim_Envoi_impossible_SimConnect_dll" xml:space="preserve"><value>Cannot send: SimConnect.dll was not found (see the README).</value></data>
-  <data name="Sim_Envoi_impossible_MSFS_absent" xml:space="preserve"><value>Cannot send: MSFS is not running.</value></data>
-  <data name="Sim_MSFS_a_refuse_le_plan" xml:space="preserve"><value>MSFS refused the plan (code {0}). Save it as a .pln and load it from MSFS.</value></data>
 </root>

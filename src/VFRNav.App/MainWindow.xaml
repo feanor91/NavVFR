@@ -78,8 +78,6 @@
                 <TextBlock x:Name="SimStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Text="{local:Tr Ui_Suivi_de_l_avion_demarrage}"/>
                 <TextBlock x:Name="SimInfo" Foreground="#7FE3A0" FontFamily="Consolas" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <CheckBox x:Name="FollowCheck" Content="{local:Tr Ui_Centrer_la_carte_sur_l}" Foreground="#E8EEFC" Margin="0,6,0,0" IsChecked="True"/>
-                <Button x:Name="SendToSimButton" Content="{local:Tr Ui_Envoyer_le_plan_a_MSFS}" Click="SendToSim_Click" Margin="0,8,0,0"
-                        ToolTip="{local:Tr Ui_Envoyer_le_plan_a_MSFS_tooltip}"/>
 
                 </StackPanel>
             </Expander>
