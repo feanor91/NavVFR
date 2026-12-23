@@ -525,6 +525,21 @@ public partial class MainWindow : Window
     }
 
     /// <summary>La route s'enregistre directement en plan de vol .PLN : le même fichier que lit Microsoft Flight Simulator.</summary>
+    private async void SendToSim_Click(object sender, RoutedEventArgs e)
+    {
+        if (_route.Count < 2) { StatusText.Text = Loc.Get("xaml_Il_faut_au_moins_deux"); return; }
+        string file = SimFlightPlan.TempFile();
+        File.WriteAllText(file, PlnWriter.Build(_route, ReadParams().CruiseAltFt));
+        var (result, code) = await Task.Run(() => SimFlightPlan.Load(file));
+        StatusText.Text = result switch
+        {
+            SimFlightPlan.Outcome.Sent => Loc.Get("Sim_Plan_envoye_a_MSFS"),
+            SimFlightPlan.Outcome.NoLibrary => Loc.Get("Sim_Envoi_impossible_SimConnect_dll"),
+            SimFlightPlan.Outcome.NoSimulator => Loc.Get("Sim_Envoi_impossible_MSFS_absent"),
+            _ => Loc.F("Sim_MSFS_a_refuse_le_plan", code),
+        };
+    }
+
     private void Save_Click(object sender, RoutedEventArgs e)
     {
         if (_route.Count < 2) { StatusText.Text = Loc.Get("xaml_Il_faut_au_moins_deux"); return; }
