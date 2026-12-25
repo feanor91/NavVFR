@@ -11,7 +11,7 @@ using VFRNav.Core.Localization;
 namespace VFRNav.App;
 
 /// <summary>
-/// Gestion des appareils : liste du type de navigation concerné à gauche, fiche à droite
+/// Gestion des appareils : liste à gauche, fiche à droite
 /// (créer, dupliquer, enregistrer, supprimer, remettre les appareils par défaut).
 /// Chaque enregistrement est écrit tout de suite dans le fichier des appareils.
 /// </summary>
@@ -24,7 +24,6 @@ public sealed class AircraftWindow : Window
     private readonly FlightMode _mode;
 
     private readonly ListBox _list = new() { DisplayMemberPath = "Name", MinWidth = 210 };
-    private readonly CheckBox _showAll = new() { Content = Loc.Get("AircraftWindow_Voir_aussi_l_autre_type"), Margin = new Thickness(0, 6, 0, 0) };
 
     private readonly TextBox _name = new();
     private readonly ComboBox _category = new() { ItemsSource = new[] { Loc.Get("AircraftWindow_Piston"), Loc.Get("AircraftWindow_Turbopropulseur"), "Jet" } };
@@ -50,7 +49,7 @@ public sealed class AircraftWindow : Window
     {
         _catalog = catalog;
         _mode = mode;
-        Title = mode == FlightMode.Vfr ? Loc.Get("AircraftWindow_Appareils_VFR") : Loc.Get("AircraftWindow_Appareils_IFR");
+        Title = Loc.Get("AircraftWindow_Appareils");
         Width = 760;
         Height = 640;
         MinHeight = 560;
@@ -72,8 +71,6 @@ public sealed class AircraftWindow : Window
         restore.Click += Restore_Click;
         DockPanel.SetDock(restore, Dock.Bottom);
         left.Children.Add(restore);
-        DockPanel.SetDock(_showAll, Dock.Bottom);
-        left.Children.Add(_showAll);
         left.Children.Add(_list);
         Grid.SetColumn(left, 0);
         root.Children.Add(left);
@@ -128,7 +125,6 @@ public sealed class AircraftWindow : Window
         Content = root;
 
         _list.SelectionChanged += (_, _) => { if (_list.SelectedItem is Aircraft a) Load(a, isNew: false); };
-        _showAll.Click += (_, _) => Refill(_editing?.Id);
         _save.Click += Save_Click;
         _delete.Click += Delete_Click;
         _duplicate.Click += Duplicate_Click;
@@ -151,9 +147,7 @@ public sealed class AircraftWindow : Window
         return panel;
     }
 
-    private IEnumerable<Aircraft> Visible() =>
-        (_showAll.IsChecked == true ? _catalog.All : _catalog.ForMode(_mode))
-            .OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase);
+    private IEnumerable<Aircraft> Visible() => _catalog.All.OrderBy(a => a.Name, StringComparer.CurrentCultureIgnoreCase);
 
     /// <summary>Recharge la liste et sélectionne la fiche demandée, ou la première.</summary>
     private void Refill(Guid? select)
@@ -275,9 +269,8 @@ public sealed class AircraftWindow : Window
         if (!Persist()) return;
         Changed = true;
         Refill(a.Id);
-        // La fiche enregistrée peut sortir de la liste affichée (capacité retirée pour ce type de navigation).
-        if (_list.SelectedItem is null) { StartNew(); _error.Text = Loc.Get("AircraftWindow_Enregistre_Cet_appareil_n_est"); _error.Foreground = Grey; }
-        else { _error.Text = Loc.Get("AircraftWindow_Enregistre"); _error.Foreground = Grey; }
+        _error.Text = Loc.Get("AircraftWindow_Enregistre");
+        _error.Foreground = Grey;
     }
 
     private void Delete_Click(object sender, RoutedEventArgs e)

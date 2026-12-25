@@ -47,7 +47,14 @@
                     </StackPanel>
                 </Expander.Header>
                 <StackPanel Margin="4,2,0,0">
-                                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_NOTES_DU_POINT}"/>
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_APPAREIL}"/>
+                <DockPanel>
+                    <Button DockPanel.Dock="Right" Content="{local:Tr Ui_Gerer}" Click="Manage_Click" Margin="6,0,0,0" ToolTip="{local:Tr Ui_Creer_modifier_dupliquer_ou_supprimer}"/>
+                    <ComboBox x:Name="AircraftBox" DisplayMemberPath="Name" SelectionChanged="Aircraft_Changed" VerticalAlignment="Top"/>
+                </DockPanel>
+                <TextBlock x:Name="AircraftInfo" Foreground="#E8EEFC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_NOTES_DU_POINT}"/>
                 <TextBlock x:Name="WpNotesLabel" Style="{StaticResource Label}" Text="{local:Tr Ui_Notes_du_point_selectionne_un}"/>
                 <TextBox x:Name="WpNotesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="62" VerticalScrollBarVisibility="Auto" IsEnabled="False"
                          TextChanged="WpNotes_Changed" LostFocus="WpNotes_LostFocus"
@@ -117,12 +124,6 @@
                            Text="{local:Tr Ui_Clic_sur_la_carte_point}"/>
 
                 <local:AirportSearchPanel x:Name="VfrAirportSearch"/>
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_APPAREIL_VFR}"/>
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{local:Tr Ui_Gerer}" Click="VfrManage_Click" Margin="6,0,0,0" ToolTip="{local:Tr Ui_Creer_modifier_dupliquer_ou_supprimer}"/>
-                    <ComboBox x:Name="VfrAircraftBox" DisplayMemberPath="Name" SelectionChanged="VfrAircraft_Changed" VerticalAlignment="Top"/>
-                </DockPanel>
-                <TextBlock x:Name="VfrAircraftInfo" Foreground="#E8EEFC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Croisiere_ft}" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
                 <TextBox x:Name="VfrAltBox" TextChanged="CruiseAlt_Changed" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
 
@@ -171,12 +172,6 @@
                            Text="{local:Tr Ui_Clic_sur_la_carte_point}"/>
 
                 <local:AirportSearchPanel x:Name="IfrAirportSearch"/>
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_APPAREIL_IFR}"/>
-                <DockPanel>
-                    <Button DockPanel.Dock="Right" Content="{local:Tr Ui_Gerer}" Click="IfrManage_Click" Margin="6,0,0,0" ToolTip="{local:Tr Ui_Creer_modifier_dupliquer_ou_supprimer}"/>
-                    <ComboBox x:Name="IfrAircraftBox" DisplayMemberPath="Name" SelectionChanged="IfrAircraft_Changed" VerticalAlignment="Top"/>
-                </DockPanel>
-                <TextBlock x:Name="IfrAircraftInfo" Foreground="#E8EEFC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,8"/>
                 <TextBlock x:Name="IfrDataLabel" Foreground="#FFD479" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,2"/>
                 <UniformGrid Columns="2">
                     <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Depart_OACI}"/>

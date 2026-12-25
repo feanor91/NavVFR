@@ -46,6 +46,9 @@ public sealed class AppSettings
     public string IfrDataPath { get; set; } = "";
     /// <summary>Panneaux repliables du côté gauche : true = ouvert.</summary>
     /// <summary>Appareil choisi pour chaque type de navigation (null = le premier de la liste).</summary>
+    public Guid? AircraftId { get; set; }
+
+    /// <summary>Anciens réglages (une liste par type de navigation), lus tant que <see cref="AircraftId"/> est vide.</summary>
     public Guid? VfrAircraftId { get; set; }
     public Guid? IfrAircraftId { get; set; }
     /// <summary>Type de navigation dont l'appareil sert au log de navigation : vfr ou ifr.</summary>

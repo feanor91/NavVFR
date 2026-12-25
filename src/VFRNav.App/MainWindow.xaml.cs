@@ -209,8 +209,7 @@ public partial class MainWindow : Window
         _settings.TasKt = p.TasKt; _settings.BurnLph = p.BurnLph;
         _settings.CruiseAltFt = Parse(VfrAltBox, _settings.CruiseAltFt);
         _settings.IfrCruiseAltFt = Parse(IfrFlBox, 0) * 100;
-        _settings.VfrAircraftId = AircraftFor(FlightMode.Vfr)?.Id;
-        _settings.IfrAircraftId = AircraftFor(FlightMode.Ifr)?.Id;
+        _settings.AircraftId = ActiveAircraft?.Id;
         _settings.ActiveMode = _mode == FlightMode.Ifr ? "ifr" : "vfr";
         _settings.ShowRange = RangeCheck.IsChecked == true;
         _settings.IfrIlsApproach = IfrIlsCheck.IsChecked == true;

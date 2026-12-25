@@ -39,8 +39,6 @@
   <data name="AircraftCatalog_defaut" xml:space="preserve"><value> (default)</value></data>
   <data name="AircraftCatalog_fiche_s_d_appareil_invalide" xml:space="preserve"><value>{0} invalid aircraft record(s) ignored.</value></data>
   <data name="AircraftWindow_35000_pour_FL350" xml:space="preserve"><value>35000 for FL350.</value></data>
-  <data name="AircraftWindow_Appareils_IFR" xml:space="preserve"><value>IFR aircraft</value></data>
-  <data name="AircraftWindow_Appareils_VFR" xml:space="preserve"><value>VFR aircraft</value></data>
   <data name="AircraftWindow_Autonomie_portee_tout_carburant_NM" xml:space="preserve"><value>Endurance {0} · range with all fuel {1:N0} NM · </value></data>
   <data name="AircraftWindow_Capacites" xml:space="preserve"><value>Capabilities:</value></data>
   <data name="AircraftWindow_Carburant_garde_en_reserve_en" xml:space="preserve"><value>Fuel kept in reserve, in minutes of flight: it is subtracted from the usable range shown on the map. Empty: 30 min for VFR, 45 min for IFR.</value></data>
@@ -52,7 +50,6 @@
   <data name="AircraftWindow_Dupliquer" xml:space="preserve"><value>Duplicate</value></data>
   <data name="AircraftWindow_En_croisiere" xml:space="preserve"><value>In cruise.</value></data>
   <data name="AircraftWindow_Enregistre" xml:space="preserve"><value>Saved.</value></data>
-  <data name="AircraftWindow_Enregistre_Cet_appareil_n_est" xml:space="preserve"><value>Saved. This aircraft is no longer offered for this navigation type.</value></data>
   <data name="AircraftWindow_Enregistrement_impossible" xml:space="preserve"><value>Could not save: </value></data>
   <data name="AircraftWindow_Enregistrer" xml:space="preserve"><value>Save</value></data>
   <data name="AircraftWindow_Fermer" xml:space="preserve"><value>Close</value></data>
@@ -75,7 +72,6 @@
   <data name="AircraftWindow_Vitesse_maximale_kt" xml:space="preserve"><value>Maximum speed (kt)</value></data>
   <data name="AircraftWindow_Vitesse_propre_en_croisiere_utilisee" xml:space="preserve"><value>True airspeed in cruise, used for the nav log and the range.</value></data>
   <data name="AircraftWindow_Vne_ou_vitesse_maximale_en" xml:space="preserve"><value>Vne or maximum cruise speed.</value></data>
-  <data name="AircraftWindow_Voir_aussi_l_autre_type" xml:space="preserve"><value>See also the other navigation type</value></data>
   <data name="AircraftWindow_altitude_de_croisiere" xml:space="preserve"><value>cruise altitude</value></data>
   <data name="AircraftWindow_appareil_s_par_defaut_remis" xml:space="preserve"><value>{0} default aircraft restored.</value></data>
   <data name="AircraftWindow_portee_utile_NM_reserve_min" xml:space="preserve"><value>usable range {0:N0} NM (reserve {1:0} min in {2}). No wind.</value></data>
@@ -107,7 +103,6 @@
   <data name="Aircraft_croisiere" xml:space="preserve"><value> · cruise {0} · {1}</value></data>
   <data name="Aircraft_kt_L_h_L_Autonomie" xml:space="preserve"><value>{0:0} kt · {1:0.#} L/h · {2:N0} L&#10;Endurance {3} · usable range {4:N0} NM</value></data>
   <data name="Aircraft_la_bande_orange_est_la" xml:space="preserve"><value>, the orange band is the reserve.</value></data>
-  <data name="Aircraft_utilise_pour_le_log_de" xml:space="preserve"><value>&#10;▶ used for the nav log</value></data>
   <data name="AirportDataStore_Pistes_indisponibles_les_filtres_de" xml:space="preserve"><value>Runways unavailable: the length and surface filters retain no airport.</value></data>
   <data name="AirportDataStore_Telechargement_impossible_terrains_du_garde" xml:space="preserve"><value>Download impossible ({0}): airports of {1:dd/MM/yyyy} kept from the cache.</value></data>
   <data name="AirspaceGuide_ADIZ_zone_ou_les_aeronefs" xml:space="preserve"><value>ADIZ: zone where aircraft must be identified before entering.</value></data>
@@ -812,8 +807,6 @@
   <data name="SimFacilityClient_SimConnect_refuse_la_definition_code" xml:space="preserve"><value>SimConnect refuses the definition "{0}" (code {1:X}).</value></data>
   <data name="TerrainService_Altitudes_du_sol_Open_Meteo" xml:space="preserve"><value>Ground elevations: Open-Meteo.com (Copernicus digital elevation model, resolution of about 90 m).</value></data>
   <data name="TerrainService_Open_Meteo_a_renvoye_altitudes" xml:space="preserve"><value>Open-Meteo returned {0} elevations for {1} points.</value></data>
-  <data name="Ui_APPAREIL_IFR" xml:space="preserve"><value>IFR AIRCRAFT</value></data>
-  <data name="Ui_APPAREIL_VFR" xml:space="preserve"><value>VFR AIRCRAFT</value></data>
   <data name="Ui_Actualiser" xml:space="preserve"><value>Refresh</value></data>
   <data name="Ui_Actualiser_cle_ICAO" xml:space="preserve"><value>Refresh (ICAO key)</value></data>
   <data name="Ui_Actualiser_les_terrains_du_monde" xml:space="preserve"><value>Refresh the world airports</value></data>
@@ -1372,5 +1365,14 @@
   </data>
   <data name="LowLevel_Sans_relief" xml:space="preserve">
     <value>Terrain unavailable: low altitudes not filled in.</value>
+  </data>
+  <data name="Ui_APPAREIL" xml:space="preserve">
+    <value>AIRCRAFT</value>
+  </data>
+  <data name="AircraftWindow_Appareils" xml:space="preserve">
+    <value>Aircraft</value>
+  </data>
+  <data name="Aircraft_Non_prevu_pour" xml:space="preserve">
+    <value>Warning: this aircraft is not set up for {0} flight.</value>
   </data>
 </root>
