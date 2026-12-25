@@ -20,6 +20,9 @@ public sealed class Aircraft
     public bool Vfr { get; set; } = true;
     public bool Ifr { get; set; }
 
+    /// <summary>Appareil militaire : sa sélection affiche le RTBA et active l'itinéraire très basse altitude.</summary>
+    public bool Military { get; set; }
+
     /// <summary>Vitesse propre de croisière, en nœuds.</summary>
     public double CruiseKt { get; set; } = 100;
 

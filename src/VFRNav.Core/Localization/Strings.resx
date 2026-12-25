@@ -1349,4 +1349,28 @@
   <data name="Countries_Chargement_des_espaces_aeriens_n" xml:space="preserve"><value>Chargement des espaces aériens : {0} ({1}/{2})…</value></data>
   <data name="Countries_Echec" xml:space="preserve"><value>{0} pays non chargé(s) : {1} (réessaie avec « Recharger »).</value></data>
   <data name="AircraftCatalog_Rafale_notes" xml:space="preserve"><value>Carburant interne seul (environ 4 700 kg), sans bidons. Consommation, vitesses de décollage et taux de montée estimés pour la simulation, sans postcombustion (avec elle, la consommation est multipliée plusieurs fois). Plafond 50 000 ft, Mach 1,8.</value></data>
+  <data name="AircraftWindow_Militaire" xml:space="preserve">
+    <value>Appareil militaire (active le RTBA et le vol très basse altitude)</value>
+  </data>
+  <data name="Ui_Itineraire_tres_basse_altitude" xml:space="preserve">
+    <value>Itinéraire très basse altitude (RTBA)</value>
+  </data>
+  <data name="Ui_Itineraire_tres_basse_altitude_tooltip" xml:space="preserve">
+    <value>Au calcul du plan de vol, ajoute entre les points saisis un trajet qui suit le réseau RTBA. Tracé approché, horaires d’activation non pris en compte.</value>
+  </data>
+  <data name="Ui_Militaire_RTBA" xml:space="preserve">
+    <value>Militaire : RTBA et entraînement (rose)</value>
+  </data>
+  <data name="LowLevel_Aucune_zone" xml:space="preserve">
+    <value>RTBA non chargé : saisir FR dans « Pays » (clé OpenAIP nécessaire).</value>
+  </data>
+  <data name="LowLevel_Pas_d_itineraire" xml:space="preserve">
+    <value>Aucun passage par le RTBA n’est intéressant entre ces points : route inchangée.</value>
+  </data>
+  <data name="LowLevel_Resume" xml:space="preserve">
+    <value>RTBA : {0:0} NM dans le réseau, {1:0} NM hors réseau. Tracé approché, vérifier les altitudes.</value>
+  </data>
+  <data name="LowLevel_Sans_relief" xml:space="preserve">
+    <value>Relief indisponible : altitudes basses non renseignées.</value>
+  </data>
 </root>

@@ -70,6 +70,8 @@
                           ToolTip="{local:Tr Ui_Vent_prevu_tooltip}"/>
 
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_PLAN_DE_VOL}"/>
+                <CheckBox x:Name="LowLevelCheck" Content="{local:Tr Ui_Itineraire_tres_basse_altitude}" Foreground="#E8EEFC" Margin="0,0,0,6"
+                          ToolTip="{local:Tr Ui_Itineraire_tres_basse_altitude_tooltip}"/>
                 <Button x:Name="PlanButton" Content="{local:Tr Ui_Calculer_le_plan_de_vol}" Click="CalculatePlan_Click"
                         Background="#0B5FB0" Foreground="White" Padding="8" FontWeight="SemiBold" Margin="0,0,0,4"/>
                 <TextBlock x:Name="PlanStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8"/>
@@ -345,6 +347,7 @@
                 <CheckBox x:Name="AControlled" Content="{local:Tr Ui_CTR_TMA_CTA_bleu}" Foreground="#E8EEFC" Margin="0,3,0,0" Click="AirspaceFilter_Click"/>
                 <CheckBox x:Name="ARadio" Content="{local:Tr Ui_RMZ_TMZ_ATZ_violet}" Foreground="#E8EEFC" Margin="0,3,0,0" Click="AirspaceFilter_Click"/>
                 <CheckBox x:Name="ALeisure" Content="{local:Tr Ui_Planeur_ULM_parachutage_orange}" Foreground="#E8EEFC" Margin="0,3,0,0" Click="AirspaceFilter_Click"/>
+                <CheckBox x:Name="AMilitary" Content="{local:Tr Ui_Militaire_RTBA}" Foreground="#E8EEFC" Margin="0,3,0,0" Click="AirspaceFilter_Click"/>
                 <CheckBox x:Name="ASectors" Content="{local:Tr Ui_FIR_secteurs_FIS_autres_gris}" Foreground="#E8EEFC" Margin="0,3,0,0" Click="AirspaceFilter_Click"/>
                 <DockPanel Margin="0,6,0,0">
                     <TextBox x:Name="AFloorBox" DockPanel.Dock="Right" Width="64" TextChanged="AirspaceFloor_Changed"/>

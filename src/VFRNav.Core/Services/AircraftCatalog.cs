@@ -170,7 +170,7 @@ public sealed class AircraftCatalog
             ServiceCeilingFt = 50000, CruiseAltFt = 30000,
             ClimbFpm = 8000, DescentFpm = 4000,
             V1Kt = 135, VrKt = 145, V2Kt = 165,   // indicatives, avion peu chargé
-            Notes = Loc.Get("AircraftCatalog_Rafale_notes"),
+            Notes = Loc.Get("AircraftCatalog_Rafale_notes"), Military = true,
         },
     ];
 }

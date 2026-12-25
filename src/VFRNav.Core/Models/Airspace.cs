@@ -21,6 +21,16 @@ public sealed record Airspace(string Name, string IcaoClass, string Lower, strin
     /// <summary>Texte porté le long du contour : désignation puis limites.</summary>
     public string Label => $"{Name}   {Lower} - {Upper}";
 
+    /// <summary>Numéros des zones LF-R qui composent le réseau français très basse altitude.</summary>
+    private static readonly System.Text.RegularExpressions.Regex RtbaName =
+        new(@"^LF-R ?(45|46|56|57|139|142|143|144|145|147|149|152|165|166|191|193|589|590|591|592|593)(?![0-9])");
+
+    /// <summary>Zone du réseau très basse altitude (RTBA).</summary>
+    public bool IsRtba => TypeCode == 1 && RtbaName.IsMatch(Name);
+
+    /// <summary>RTBA, ou couloir et zone d'entraînement militaire (MTR, MTA, MRT).</summary>
+    public bool IsMilitary => IsRtba || TypeCode is 16 or 25 or 30;
+
     /// <summary>Correspondance avec le champ <c>type</c> d'OpenAIP (table de la documentation de l'API).</summary>
     public static AirspaceKind KindFromOpenAipType(int type) => type switch
     {
@@ -162,10 +172,12 @@ public sealed record AirspaceFilter(
     bool Radio = true,
     bool Leisure = true,
     bool Sectors = false,
-    double? MaxFloorFt = 11500)
+    double? MaxFloorFt = 11500,
+    bool Military = false)
 {
     public bool Matches(Airspace a)
     {
+        if (Military && a.IsMilitary) return true;
         if (MaxFloorFt is { } max && a.LowerFt > max) return false;
         return a.Kind switch
         {

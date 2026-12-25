@@ -27,6 +27,7 @@ public partial class MainWindow
         SetBusyDetail(PlanStatus.Text);
         try
         {
+            string lowLevelNote = LowLevelCheck.IsChecked == true ? await ApplyLowLevelRouteAsync(cts.Token) : "";
             var route = _route.ToList();
             var p = ReadParams();
             var log = ComputeRouteLog(route, p);
@@ -107,7 +108,8 @@ public partial class MainWindow
             var document = FlightSheetBuilder.Build(input);
             string title = Loc.F("Plan_Feuille_de_route", route[0].Icao ?? route[0].Name, route[^1].Icao ?? route[^1].Name);
             new FlightSheetWindow(document, title) { Owner = this }.Show();
-            PlanStatus.Text = Loc.F("Plan_Plan_calcule_NM_L", log.TotalDistanceNm, NavMath.FormatTime(log.TotalMinutes), log.TotalFuelL);
+            PlanStatus.Text = Loc.F("Plan_Plan_calcule_NM_L", log.TotalDistanceNm, NavMath.FormatTime(log.TotalMinutes), log.TotalFuelL)
+                + (lowLevelNote.Length > 0 ? "\n" + lowLevelNote : "");
             SetBusyDetail(PlanStatus.Text);
         }
         catch (OperationCanceledException) when (cts.IsCancellationRequested)
@@ -120,6 +122,57 @@ public partial class MainWindow
             SetBusyDetail(PlanStatus.Text);
         }
         finally { PlanButton.IsEnabled = true; }
+    }
+
+    /// <summary>
+    /// Remplace les points RTBA de la route par un nouvel itinéraire entre les points saisis, avec des altitudes calées sur le relief.
+    /// Rend la phrase à afficher sous le résultat.
+    /// </summary>
+    private async Task<string> ApplyLowLevelRouteAsync(CancellationToken ct)
+    {
+        var zones = _airspaces.Where(z => z.IsRtba).ToList();
+        if (zones.Count == 0) return Loc.Get("LowLevel_Aucune_zone");
+
+        var anchors = _route.Where(w => !LowLevelRouter.IsGenerated(w)).ToList();
+        var built = new List<Waypoint> { anchors.Count > 0 ? anchors[0] : _route[0] };
+        double networkNm = 0, outsideNm = 0;
+        int number = 1;
+        for (int i = 1; i < anchors.Count; i++)
+        {
+            var (a, b) = (anchors[i - 1], anchors[i]);
+            if (await Task.Run(() => LowLevelRouter.Find((a.Lat, a.Lon), (b.Lat, b.Lon), zones), ct) is { } path)
+            {
+                networkNm += path.NetworkNm;
+                outsideNm += path.OutsideNm;
+                built.AddRange(path.Points.Select(p => new Waypoint { Name = LowLevelRouter.PointName(number++), Lat = p.Lat, Lon = p.Lon }));
+            }
+            built.Add(b);
+        }
+        if (number == 1) return Loc.Get("LowLevel_Pas_d_itineraire");
+
+        string note = Loc.F(VFRNav.Core.Localization.Loc.FormatCulture, "LowLevel_Resume", networkNm, outsideNm);
+        try
+        {
+            var terrain = await (_terrainService ??= new TerrainService(_http)).ProfileAsync(built, 0.5, ct);
+            for (int i = 0; i < built.Count; i++)
+            {
+                if (!LowLevelRouter.IsGenerated(built[i])) continue;
+                // Le relief des tronçons du réseau qui touchent le point ; le transit depuis le terrain n'en fait pas partie.
+                var legs = new[] { i - 1, i }.Where(l => l >= 0 && l + 1 < built.Count && LowLevelRouter.IsGenerated(built[l]) && LowLevelRouter.IsGenerated(built[l + 1])).ToList();
+                if (legs.Count == 0) legs = [i];
+                double ground = legs.Max(l => terrain.LegMaxFt(l) ?? 0);
+                built[i].AltitudeFt = Math.Ceiling((ground + LowLevelRouter.HeightAglFt(zones, built[i].Lat, built[i].Lon)) / 100) * 100;
+            }
+        }
+        catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException)
+        {
+            note += " " + Loc.Get("LowLevel_Sans_relief");
+        }
+        ct.ThrowIfCancellationRequested();
+
+        _route.Clear();
+        foreach (var w in built) _route.Add(w);
+        return note;
     }
 
     /// <summary>Fiche et météo décodée de chaque terrain de la route ; la météo manquante n'est pas bloquante.</summary>

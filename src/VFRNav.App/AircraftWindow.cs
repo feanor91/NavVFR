@@ -30,6 +30,7 @@ public sealed class AircraftWindow : Window
     private readonly ComboBox _category = new() { ItemsSource = new[] { Loc.Get("AircraftWindow_Piston"), Loc.Get("AircraftWindow_Turbopropulseur"), "Jet" } };
     private readonly CheckBox _vfr = new() { Content = "VFR" };
     private readonly CheckBox _ifr = new() { Content = "IFR" };
+    private readonly CheckBox _military = new() { Content = Loc.Get("AircraftWindow_Militaire"), Margin = new Thickness(0, 4, 0, 0) };
     private readonly TextBox _cruise = new(), _max = new(), _burn = new(), _fuel = new(), _ceiling = new(), _cruiseAlt = new(), _climb = new(), _descent = new(), _reserve = new(), _v1 = new(), _vr = new(), _v2 = new();
     private readonly TextBox _notes = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly TextBlock _derived = new() { Foreground = Grey, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
@@ -105,6 +106,7 @@ public sealed class AircraftWindow : Window
         grid.Children.Add(Field(Loc.Get("AircraftWindow_Descente_ft_min_facultatif"), _descent, Loc.Get("AircraftWindow_Idem_pour_la_descente_Vide")));
         form.Children.Add(grid);
 
+        form.Children.Add(_military);
         form.Children.Add(Field(Loc.Get("AircraftWindow_Notes_et_sources"), _notes));
         form.Children.Add(_derived);
         form.Children.Add(_error);
@@ -188,6 +190,7 @@ public sealed class AircraftWindow : Window
         _category.SelectedIndex = (int)a.Category;
         _vfr.IsChecked = a.Vfr;
         _ifr.IsChecked = a.Ifr;
+        _military.IsChecked = a.Military;
         _cruise.Text = Num(a.CruiseKt);
         _max.Text = Num(a.MaxKt);
         _burn.Text = Num(a.BurnLph);
@@ -222,6 +225,7 @@ public sealed class AircraftWindow : Window
         a.Category = (AircraftCategory)Math.Max(_category.SelectedIndex, 0);
         a.Vfr = _vfr.IsChecked == true;
         a.Ifr = _ifr.IsChecked == true;
+        a.Military = _military.IsChecked == true;
         a.CruiseKt = Parse(_cruise, Loc.Get("AircraftWindow_vitesse_de_croisiere"), problems);
         a.MaxKt = Parse(_max, Loc.Get("Aircraft_Label_max"), problems);
         a.BurnLph = Parse(_burn, Loc.Get("Aircraft_Label_burn"), problems);

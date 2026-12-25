@@ -87,6 +87,7 @@ public partial class MainWindow : Window
         ARadio.IsChecked = _settings.AirspaceFilter.Radio;
         ALeisure.IsChecked = _settings.AirspaceFilter.Leisure;
         ASectors.IsChecked = _settings.AirspaceFilter.Sectors;
+        AMilitary.IsChecked = _settings.AirspaceFilter.Military;
         AFloorCheck.IsChecked = _settings.AirspaceFilter.MaxFloorFt is not null;
         AFloorBox.Text = Fmt(_settings.AirspaceFilter.MaxFloorFt ?? 11500);
         BaseMapBox.SelectedIndex = Math.Clamp(Array.IndexOf(BaseMaps.Keys, _settings.BaseMap), 0, BaseMaps.Keys.Length - 1);
@@ -305,9 +306,9 @@ public partial class MainWindow : Window
     };
 
     /// <summary>Contour seul (le fond reste visible), nom et limites écrits le long du trait.</summary>
-    private static IEnumerable<IFeature> AirspaceFeatures(Airspace a)
+    private static IEnumerable<IFeature> AirspaceFeatures(Airspace a, bool military)
     {
-        var (color, width, dashed) = AirspaceLook(a.Kind);
+        var (color, width, dashed) = military ? (Color.FromArgb(255, 214, 0, 122), 2.5, false) : AirspaceLook(a.Kind);
         foreach (var ring in a.Rings)
         {
             if (ring.Count < 4) continue;
@@ -334,11 +335,11 @@ public partial class MainWindow : Window
         var filter = ReadAirspaceFilter();
         // Les zones importantes d'abord : elles obtiennent leur étiquette avant les autres.
         var shown = _airspaces.Where(filter.Matches)
-            .OrderBy(a => a.Kind switch { AirspaceKind.Restricted => 0, AirspaceKind.Ctr => 1, AirspaceKind.Tma => 2, AirspaceKind.Radio => 3, AirspaceKind.Leisure => 4, _ => 5 })
+            .OrderBy(a => filter.Military && a.IsMilitary ? -1 : a.Kind switch { AirspaceKind.Restricted => 0, AirspaceKind.Ctr => 1, AirspaceKind.Tma => 2, AirspaceKind.Radio => 3, AirspaceKind.Leisure => 4, _ => 5 })
             .ToList();
         _shownAirspaces = shown;
         _projected = shown.Select(ProjectZone).OfType<ProjectedZone>().ToList();
-        _airspaceLayer.Features = shown.SelectMany(AirspaceFeatures).ToList();
+        _airspaceLayer.Features = shown.SelectMany(a => AirspaceFeatures(a, filter.Military && a.IsMilitary)).ToList();
         _airspaceLayer.DataHasChanged();
         AirspaceCount.Text = _airspaces.Count == 0 ? "" : Loc.F("xaml_espaces_affiches", shown.Count, _airspaces.Count);
         ScheduleLive();
@@ -348,7 +349,8 @@ public partial class MainWindow : Window
     private AirspaceFilter ReadAirspaceFilter() => new(
         ARestricted.IsChecked == true, AControlled.IsChecked == true, ARadio.IsChecked == true,
         ALeisure.IsChecked == true, ASectors.IsChecked == true,
-        AFloorCheck.IsChecked == true ? Parse(AFloorBox, 11500) : null);
+        AFloorCheck.IsChecked == true ? Parse(AFloorBox, 11500) : null,
+        AMilitary.IsChecked == true);
 
     private void AirspaceFilter_Click(object sender, RoutedEventArgs e) => ApplyAirspaceFilter();
 

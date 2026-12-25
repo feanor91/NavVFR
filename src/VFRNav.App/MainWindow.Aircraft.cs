@@ -48,6 +48,7 @@ public partial class MainWindow
         RangeCheck.IsChecked = _settings.ShowRange;
 
         _aircraftReady = true;
+        if (ActiveAircraft is { Military: true }) SetMilitaryMode(true);
         UpdateAircraftUi();
         if (_aircraft.LoadWarning is { } warning) StatusText.Text = warning;
     }
@@ -139,8 +140,21 @@ public partial class MainWindow
         {
             if (mode == FlightMode.Vfr) VfrAltBox.Text = Fmt(a.CruiseAltFt);
             else IfrFlBox.Text = IfrDefaultFl(a);
+            SetMilitaryMode(a.Military);
         }
         AfterAircraftChange();
+    }
+
+    /// <summary>Un appareil militaire affiche le RTBA et active l'itinéraire très basse altitude ; un civil les retire.</summary>
+    private void SetMilitaryMode(bool military)
+    {
+        bool leaving = !military && LowLevelCheck.IsChecked == true;
+        LowLevelCheck.IsChecked = military;
+        if (leaving)
+            foreach (var point in _route.Where(LowLevelRouter.IsGenerated).ToList()) _route.Remove(point);
+        if (!military && !leaving) return;
+        AMilitary.IsChecked = military;
+        ApplyAirspaceFilter();
     }
 
     private void VfrManage_Click(object sender, RoutedEventArgs e) => ManageAircraft(FlightMode.Vfr);
