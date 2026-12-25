@@ -27,7 +27,7 @@ public partial class MainWindow
         SetBusyDetail(PlanStatus.Text);
         try
         {
-            string lowLevelNote = LowLevelCheck.IsChecked == true ? await ApplyLowLevelRouteAsync(cts.Token) : "";
+            string lowLevelNote = _military ? await ApplyLowLevelRouteAsync(cts.Token) : "";
             var route = _route.ToList();
             var p = ReadParams();
             var log = ComputeRouteLog(route, p);

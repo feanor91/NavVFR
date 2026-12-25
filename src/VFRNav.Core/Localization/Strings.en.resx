@@ -971,9 +971,8 @@
   <data name="Ui_conditions_carte_filtres_donnees_mises" xml:space="preserve"><value>conditions, map, filters, data, updates</value></data>
   <data name="Ui_mm_h_indicatifs_4550_dBZ" xml:space="preserve"><value>Indicative mm/h. 45–50 dBZ and above: thunderstorm, hail possible.</value></data>
   <data name="Ui_neige_clair_faible_fonce_forte" xml:space="preserve"><value>snow (light: weak, dark: heavy)</value></data>
-  <data name="Ui_notes_plan_de_vol_simulateur" xml:space="preserve"><value>notes, flight plan, simulator</value></data>
+  <data name="Ui_notes_plan_de_vol_simulateur" xml:space="preserve"><value>aircraft, route, flight plan</value></data>
   <data name="Ui_nuages" xml:space="preserve"><value> · clouds: </value></data>
-  <data name="Ui_vol_a_vue" xml:space="preserve"><value>visual flight</value></data>
   <data name="Ui_vol_aux_instruments" xml:space="preserve"><value>instrument flight</value></data>
   <data name="VacChartUpdater_Cartes_VAC" xml:space="preserve"><value>VAC charts: {0} ({1}/{2})</value></data>
   <data name="VacChartUpdater_Cartes_conservees_telles_que_publiees" xml:space="preserve"><value>Charts kept as published. Updated on {0:yyyy-MM-dd}.</value></data>
@@ -1345,9 +1344,6 @@
   <data name="AircraftWindow_Militaire" xml:space="preserve">
     <value>Military aircraft (turns on RTBA and very low level flight)</value>
   </data>
-  <data name="Ui_Itineraire_tres_basse_altitude" xml:space="preserve">
-    <value>Very low level route (RTBA)</value>
-  </data>
   <data name="Ui_Itineraire_tres_basse_altitude_tooltip" xml:space="preserve">
     <value>When the flight plan is computed, adds between your points a track that follows the French RTBA low level network. Approximate track, activation times not taken into account.</value>
   </data>
@@ -1374,5 +1370,14 @@
   </data>
   <data name="Aircraft_Non_prevu_pour" xml:space="preserve">
     <value>Warning: this aircraft is not set up for {0} flight.</value>
+  </data>
+  <data name="Ui_TYPE_DE_VOL" xml:space="preserve">
+    <value>FLIGHT TYPE</value>
+  </data>
+  <data name="Ui_Militaire" xml:space="preserve">
+    <value>Military</value>
+  </data>
+  <data name="Ui_CROISIERE" xml:space="preserve">
+    <value>CRUISE</value>
   </data>
 </root>

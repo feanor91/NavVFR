@@ -28,6 +28,7 @@ public partial class MainWindow
     /// <summary>Tout changement de la route : mise à jour de la carte, puis du point choisi.</summary>
     private void OnRouteChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
+        SyncEndBoxes();
         RefreshRoute();
         if (FNearRoute.IsChecked == true || e.Action != NotifyCollectionChangedAction.Move) ApplyAirportFilter();
         // Un point qu'on vient d'ajouter devient le point suivi : ses infos s'affichent aussitôt.

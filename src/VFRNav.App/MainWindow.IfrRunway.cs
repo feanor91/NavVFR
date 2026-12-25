@@ -1,3 +1,4 @@
+using VFRNav.Core.Models;
 using System.Net.Http;
 using System.Windows;
 using System.Windows.Controls;
@@ -42,7 +43,45 @@ public partial class MainWindow
         if (!IsLoaded) return;
         if (ReferenceEquals(sender, IfrDepBox)) { _depRunwayPinned = false; _depAdvice = null; }
         else if (ReferenceEquals(sender, IfrArrBox)) { _arrRunwayPinned = false; _arrAdvice = null; }
+        ApplyTypedEnd(sender);
         RefreshIfrChoices();
+    }
+
+    private bool _syncingEnds;
+
+    /// <summary>En VFR, un code de terrain complet saisi en Départ ou Arrivée devient le premier ou le dernier point de la route.
+    /// En IFR, la route vient du calcul : on ne la modifie pas pendant la saisie.</summary>
+    private void ApplyTypedEnd(object sender)
+    {
+        if (_syncingEnds || _loadingParams || _mode != FlightMode.Vfr || sender is not TextBox box) return;
+        if (box.Text.Trim().Length < 4 || AirportByCode(box.Text.Trim()) is not { } airport) return;
+        _syncingEnds = true;
+        try
+        {
+            if (ReferenceEquals(box, IfrDepBox)) RouteEnds.SetDeparture(_route, airport.ToWaypoint(), AirportByCode(IfrArrBox.Text.Trim())?.ToWaypoint().Icao);
+            else RouteEnds.SetArrival(_route, airport.ToWaypoint(), AirportByCode(IfrDepBox.Text.Trim())?.ToWaypoint().Icao);
+        }
+        finally { _syncingEnds = false; }
+    }
+
+    /// <summary>Les champs Départ et Arrivée suivent les terrains placés aux extrémités de la route (carte, fichier, inversion…).</summary>
+    private void SyncEndBoxes()
+    {
+        if (_syncingEnds || _route.Count == 0) return;
+        _syncingEnds = true;
+        try
+        {
+            Show(IfrDepBox, _route[0]);
+            if (_route.Count > 1) Show(IfrArrBox, _route[^1]);
+        }
+        finally { _syncingEnds = false; }
+
+        void Show(TextBox box, Waypoint end)
+        {
+            if (!end.IsAirport) return;
+            string code = AirportByCode(end.Icao!) is { } airport ? AirportText.IfrCode(airport) : end.Icao!;
+            if (!string.Equals(ResolveIfrCode(box.Text), code, StringComparison.OrdinalIgnoreCase)) box.Text = code;
+        }
     }
 
     /// <summary>La piste choisie change : la liste des SID (ou des STAR) ne garde que celles qui la desservent.</summary>

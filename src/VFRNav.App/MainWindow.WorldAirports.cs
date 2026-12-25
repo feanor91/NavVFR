@@ -104,17 +104,14 @@ public partial class MainWindow
         using (BeginBusy(Loc.Get("Busy_Chargement_des_donnees"))) await LoadDataAsync(refreshWorld: true);
     }
 
-    // ---------- Recherche (panneaux VFR et IFR) ----------
+    // ---------- Recherche de terrain ----------
 
-    /// <summary>Branche les deux zones de recherche de terrains (VFR, IFR) et la complétion des champs Départ et Arrivée de l'IFR.</summary>
+    /// <summary>Branche la recherche de terrains et la complétion des champs Départ et Arrivée.</summary>
     private void InitAirportSearch()
     {
-        foreach (var panel in new[] { VfrAirportSearch, IfrAirportSearch })
-        {
-            panel.Finder = query => _airportIndex.Find(query);
-            panel.AirportSelected += CenterOnAirport;
-            panel.AddRequested += AddSearchedAirport;
-        }
+        AirportSearch.Finder = query => _airportIndex.Find(query);
+        AirportSearch.AirportSelected += CenterOnAirport;
+        AirportSearch.AddRequested += AddSearchedAirport;
         AirportAutocomplete.Attach(IfrDepBox, query => _airportIndex.Find(query), AirportText.IfrCode);
         AirportAutocomplete.Attach(IfrArrBox, query => _airportIndex.Find(query), AirportText.IfrCode);
     }
@@ -133,7 +130,6 @@ public partial class MainWindow
     private void AddSearchedAirport(Airport apt)
     {
         _route.Add(apt.ToWaypoint());
-        SyncIfrAirports(AirportText.IfrCode(apt));
         StatusText.Text = Loc.F("WorldAirports_ajoute_a_la_route", apt.Ident);
     }
 

@@ -23,6 +23,9 @@ public partial class MainWindow
     private FlightMode _mode = FlightMode.Vfr;
     private bool _aircraftReady;
 
+    /// <summary>Vol militaire : RTBA affiché et itinéraire très basse altitude.</summary>
+    private bool _military;
+
     /// <summary>Les routes ATS françaises basses commencent vers le FL65 : en dessous, le calcul IFR ne trouverait aucune route.</summary>
     private const double MinIfrFlForAirways = 65;
 
@@ -45,8 +48,10 @@ public partial class MainWindow
         RangeCheck.IsChecked = _settings.ShowRange;
 
         _aircraftReady = true;
+        if (ActiveAircraft is { } start && !start.Supports(_mode)) _mode = start.Vfr ? FlightMode.Vfr : FlightMode.Ifr;
         if (ActiveAircraft is { Military: true }) SetMilitaryMode(true);
         UpdateAircraftUi();
+        UpdateModeUi();
         if (_aircraft.LoadWarning is { } warning) StatusText.Text = warning;
     }
 
@@ -93,6 +98,30 @@ public partial class MainWindow
         AfterAircraftChange();
     }
 
+    /// <summary>Cases VFR / IFR, champs de croisière et panneau IFR suivent le type de navigation actif.</summary>
+    private void UpdateModeUi()
+    {
+        bool ifr = _mode == FlightMode.Ifr;
+        // Le panneau IFR qui réapparaît est déplié.
+        if (ifr && IfrPanel.Visibility != Visibility.Visible) IfrPanel.IsExpanded = true;
+        VfrCheck.IsChecked = !ifr;
+        IfrCheck.IsChecked = ifr;
+        IfrPanel.Visibility = ifr ? Visibility.Visible : Visibility.Collapsed;
+        IfrCruisePanel.Visibility = ifr ? Visibility.Visible : Visibility.Collapsed;
+        VfrCruisePanel.Visibility = ifr ? Visibility.Collapsed : Visibility.Visible;
+        RefreshProcedureMap();
+    }
+
+    private void FlightType_Click(object sender, RoutedEventArgs e)
+    {
+        SetMode(ReferenceEquals(sender, IfrCheck) ? FlightMode.Ifr : FlightMode.Vfr);
+        UpdateModeUi();   // recocher la case si on a cliqué sur celle qui était déjà active
+        // Départ et arrivée saisis avant qu'une route existe (en IFR) : en VFR ils la forment.
+        if (_mode == FlightMode.Vfr && _route.Count == 0) { ApplyTypedEnd(IfrDepBox); ApplyTypedEnd(IfrArrBox); }
+    }
+
+    private void Military_Click(object sender, RoutedEventArgs e) => SetMilitaryMode(MilitaryCheck.IsChecked == true);
+
     /// <summary>Altitude de croisière ou niveau de vol modifié : log, profil et vérification de la route suivent.</summary>
     private void CruiseAlt_Changed(object sender, TextChangedEventArgs e)
     {
@@ -113,6 +142,7 @@ public partial class MainWindow
 
     private void AfterAircraftChange()
     {
+        UpdateModeUi();
         RefreshAlternates();
         RefreshVerticalInfo();
         ScheduleLive();
@@ -142,11 +172,12 @@ public partial class MainWindow
     /// <summary>Un appareil militaire affiche le RTBA et active l'itinéraire très basse altitude ; un civil les retire.</summary>
     private void SetMilitaryMode(bool military)
     {
-        bool leaving = !military && LowLevelCheck.IsChecked == true;
-        LowLevelCheck.IsChecked = military;
-        if (leaving)
+        bool was = _military;
+        _military = military;
+        MilitaryCheck.IsChecked = military;
+        if (!military && !was) return;
+        if (!military)
             foreach (var point in _route.Where(LowLevelRouter.IsGenerated).ToList()) _route.Remove(point);
-        if (!military && !leaving) return;
         AMilitary.IsChecked = military;
         ApplyAirspaceFilter();
     }

@@ -47,6 +47,14 @@
                     </StackPanel>
                 </Expander.Header>
                 <StackPanel Margin="4,2,0,0">
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_TYPE_DE_VOL}"/>
+                <WrapPanel>
+                    <CheckBox x:Name="VfrCheck" Content="VFR" Foreground="#E8EEFC" Margin="0,0,16,0" Click="FlightType_Click"/>
+                    <CheckBox x:Name="IfrCheck" Content="IFR" Foreground="#E8EEFC" Margin="0,0,16,0" Click="FlightType_Click"/>
+                    <CheckBox x:Name="MilitaryCheck" Content="{local:Tr Ui_Militaire}" Foreground="#E8EEFC" Click="Military_Click"
+                              ToolTip="{local:Tr Ui_Itineraire_tres_basse_altitude_tooltip}"/>
+                </WrapPanel>
+
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_APPAREIL}"/>
                 <DockPanel>
                     <Button DockPanel.Dock="Right" Content="{local:Tr Ui_Gerer}" Click="Manage_Click" Margin="6,0,0,0" ToolTip="{local:Tr Ui_Creer_modifier_dupliquer_ou_supprimer}"/>
@@ -54,11 +62,46 @@
                 </DockPanel>
                 <TextBlock x:Name="AircraftInfo" Foreground="#E8EEFC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_NOTES_DU_POINT}"/>
-                <TextBlock x:Name="WpNotesLabel" Style="{StaticResource Label}" Text="{local:Tr Ui_Notes_du_point_selectionne_un}"/>
-                <TextBox x:Name="WpNotesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="62" VerticalScrollBarVisibility="Auto" IsEnabled="False"
-                         TextChanged="WpNotes_Changed" LostFocus="WpNotes_LostFocus"
-                         ToolTip="{local:Tr Ui_Consignes_reperes_visuels_frequences_Elles}"/>
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_ROUTE}"/>
+                <UniformGrid Columns="2">
+                    <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Depart_OACI}"/>
+                        <TextBox x:Name="IfrDepBox" CharacterCasing="Upper" TextChanged="IfrAirport_Changed"/></StackPanel>
+                    <StackPanel><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Arrivee_OACI}"/>
+                        <TextBox x:Name="IfrArrBox" CharacterCasing="Upper" TextChanged="IfrAirport_Changed"/></StackPanel>
+                </UniformGrid>
+                <DataGrid x:Name="RouteGrid" SelectionChanged="RouteGrid_SelectionChanged" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
+                          HeadersVisibility="Column" Height="190" CellEditEnding="RouteGrid_CellEditEnding"
+                          SelectionMode="Single" GridLinesVisibility="Horizontal">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*"/>
+                        <DataGridTextColumn Header="Alt (ft)" Binding="{Binding AltitudeFt, StringFormat=0, TargetNullValue=''}" Width="58"/>
+                        <DataGridTextColumn Header="Lat" Binding="{Binding Lat, StringFormat=F4}" Width="56"/>
+                        <DataGridTextColumn Header="Lon" Binding="{Binding Lon, StringFormat=F4}" Width="56"/>
+                        <DataGridTextColumn Header="{local:Tr Ui_Note}" Binding="{Binding NoteMark}" Width="40" IsReadOnly="True"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+                <WrapPanel Margin="0,6,0,0">
+                    <Button Content="↑" Click="MoveUp_Click"/>
+                    <Button Content="↓" Click="MoveDown_Click"/>
+                    <Button Content="{local:Tr Ui_Supprimer}" Click="Remove_Click"/>
+                    <Button Content="{local:Tr Ui_Inverser}" Click="Reverse_Click"/>
+                    <Button Content="{local:Tr Ui_Effacer}" Click="Clear_Click"/>
+                    <Button Content="{local:Tr Ui_Ouvrir_pln}" Click="Open_Click" ToolTip="{local:Tr Ui_Ouvre_un_plan_de_vol}"/>
+                    <Button Content="{local:Tr Ui_Plans_MSFS}" Click="MsfsPlans_Click" ToolTip="{local:Tr Ui_Plans_MSFS_tooltip}"/>
+                    <Button Content="{local:Tr Ui_Enregistrer_pln}" Click="Save_Click" ToolTip="{local:Tr Ui_Enregistre_la_route_en_plan}"/>
+                </WrapPanel>
+                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                           Text="{local:Tr Ui_Clic_sur_la_carte_point}"/>
+
+                <local:AirportSearchPanel x:Name="AirportSearch"/>
+
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_CROISIERE}"/>
+                <StackPanel x:Name="VfrCruisePanel">
+                <TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Croisiere_ft}" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
+                <TextBox x:Name="VfrAltBox" TextChanged="CruiseAlt_Changed" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
+                </StackPanel>
+                    <StackPanel x:Name="IfrCruisePanel"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Croisiere_FL}" ToolTip="{local:Tr Ui_Facultatif_ecarte_les_routes_ATS}"/>
+                        <TextBox x:Name="IfrFlBox" TextChanged="CruiseAlt_Changed" ToolTip="{local:Tr Ui_Facultatif_ecarte_les_routes_ATS_2}"/></StackPanel>
 
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_HEURE_DE_DEPART}"/>
                 <DockPanel>
@@ -76,12 +119,25 @@
                 <CheckBox x:Name="ForecastWindCheck" Content="{local:Tr Ui_Vent_prevu_pour_le_log}" Foreground="#E8EEFC" Margin="0,6,0,0" Click="ForecastWind_Click"
                           ToolTip="{local:Tr Ui_Vent_prevu_tooltip}"/>
 
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_DEGAGEMENT}"/>
+                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="{local:Tr Ui_Aeroports_de_detournement_codes_OACI}"/>
+                <TextBox x:Name="AltnBox" CharacterCasing="Upper" TextChanged="Altn_Changed"
+                         ToolTip="{local:Tr Ui_Terrains_de_degagement_distance_cap}"/>
+                <TextBlock x:Name="AltnInfo" Foreground="#FFD479" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
+
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_PLAN_DE_VOL}"/>
-                <CheckBox x:Name="LowLevelCheck" Content="{local:Tr Ui_Itineraire_tres_basse_altitude}" Foreground="#E8EEFC" Margin="0,0,0,6"
-                          ToolTip="{local:Tr Ui_Itineraire_tres_basse_altitude_tooltip}"/>
                 <Button x:Name="PlanButton" Content="{local:Tr Ui_Calculer_le_plan_de_vol}" Click="CalculatePlan_Click"
                         Background="#0B5FB0" Foreground="White" Padding="8" FontWeight="SemiBold" Margin="0,0,0,4"/>
                 <TextBlock x:Name="PlanStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_VERIFICATION_DE_LA_ROUTE}"/>
+                <TextBlock x:Name="LiveCheck" Foreground="#FFD479" FontSize="11.5" TextWrapping="Wrap"/>
+
+                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_NOTES_DU_POINT}"/>
+                <TextBlock x:Name="WpNotesLabel" Style="{StaticResource Label}" Text="{local:Tr Ui_Notes_du_point_selectionne_un}"/>
+                <TextBox x:Name="WpNotesBox" AcceptsReturn="True" TextWrapping="Wrap" Height="62" VerticalScrollBarVisibility="Auto" IsEnabled="False"
+                         TextChanged="WpNotes_Changed" LostFocus="WpNotes_LostFocus"
+                         ToolTip="{local:Tr Ui_Consignes_reperes_visuels_frequences_Elles}"/>
 
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_SIMULATEUR}"/>
                 <TextBlock x:Name="SimStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Text="{local:Tr Ui_Suivi_de_l_avion_demarrage}"/>
@@ -90,54 +146,7 @@
 
                 </StackPanel>
             </Expander>
-            <Expander x:Name="VfrPanel" IsExpanded="True" Margin="0,0,0,10" Foreground="#E8EEFC">
-                <Expander.Header>
-                    <StackPanel Orientation="Horizontal">
-                        <TextBlock Text="VFR" Foreground="White" FontSize="18" FontWeight="Bold"/>
-                        <TextBlock Text="{local:Tr Ui_vol_a_vue}" Foreground="#8FB4E8" FontSize="11" VerticalAlignment="Bottom" Margin="8,0,0,2"/>
-                    </StackPanel>
-                </Expander.Header>
-                <StackPanel Margin="4,2,0,0">
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_ROUTE}"/>
-                <DataGrid x:Name="VfrRouteGrid" SelectionChanged="RouteGrid_SelectionChanged" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
-                          HeadersVisibility="Column" Height="190" CellEditEnding="RouteGrid_CellEditEnding"
-                          SelectionMode="Single" GridLinesVisibility="Horizontal">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="Alt (ft)" Binding="{Binding AltitudeFt, StringFormat=0, TargetNullValue=''}" Width="58"/>
-                        <DataGridTextColumn Header="Lat" Binding="{Binding Lat, StringFormat=F4}" Width="56"/>
-                        <DataGridTextColumn Header="Lon" Binding="{Binding Lon, StringFormat=F4}" Width="56"/>
-                        <DataGridTextColumn Header="{local:Tr Ui_Note}" Binding="{Binding NoteMark}" Width="40" IsReadOnly="True"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <WrapPanel Margin="0,6,0,0">
-                    <Button Content="↑" Click="MoveUp_Click"/>
-                    <Button Content="↓" Click="MoveDown_Click"/>
-                    <Button Content="{local:Tr Ui_Supprimer}" Click="Remove_Click"/>
-                    <Button Content="{local:Tr Ui_Inverser}" Click="Reverse_Click"/>
-                    <Button Content="{local:Tr Ui_Effacer}" Click="Clear_Click"/>
-                    <Button Content="{local:Tr Ui_Ouvrir_pln}" Click="Open_Click" ToolTip="{local:Tr Ui_Ouvre_un_plan_de_vol}"/>
-                    <Button Content="{local:Tr Ui_Plans_MSFS}" Click="MsfsPlans_Click" ToolTip="{local:Tr Ui_Plans_MSFS_tooltip}"/>
-                    <Button Content="{local:Tr Ui_Enregistrer_pln}" Click="Save_Click" ToolTip="{local:Tr Ui_Enregistre_la_route_en_plan}"/>
-                </WrapPanel>
-                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
-                           Text="{local:Tr Ui_Clic_sur_la_carte_point}"/>
 
-                <local:AirportSearchPanel x:Name="VfrAirportSearch"/>
-                <TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Croisiere_ft}" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
-                <TextBox x:Name="VfrAltBox" TextChanged="CruiseAlt_Changed" ToolTip="{local:Tr Ui_Altitude_de_croisiere_par_defaut}"/>
-
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_DEGAGEMENT}"/>
-                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="{local:Tr Ui_Aeroports_de_detournement_codes_OACI}"/>
-                <TextBox x:Name="VfrAltnBox" CharacterCasing="Upper" TextChanged="Altn_Changed"
-                         ToolTip="{local:Tr Ui_Terrains_de_degagement_distance_cap}"/>
-                <TextBlock x:Name="VfrAltnInfo" Foreground="#FFD479" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_VERIFICATION_DE_LA_ROUTE}"/>
-                <TextBlock x:Name="LiveCheck" Foreground="#FFD479" FontSize="11.5" TextWrapping="Wrap"/>
-
-                </StackPanel>
-            </Expander>
-            
             <Expander x:Name="IfrPanel" IsExpanded="True" Expanded="IfrPanel_Toggled" Collapsed="IfrPanel_Toggled" Margin="0,0,0,10" Foreground="#E8EEFC">
                 <Expander.Header>
                     <StackPanel Orientation="Horizontal">
@@ -146,38 +155,8 @@
                     </StackPanel>
                 </Expander.Header>
                 <StackPanel Margin="4,2,0,0">
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_ROUTE}"/>
-                <DataGrid x:Name="IfrRouteGrid" SelectionChanged="RouteGrid_SelectionChanged" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
-                          HeadersVisibility="Column" Height="190" CellEditEnding="RouteGrid_CellEditEnding"
-                          SelectionMode="Single" GridLinesVisibility="Horizontal">
-                    <DataGrid.Columns>
-                        <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*"/>
-                        <DataGridTextColumn Header="Alt (ft)" Binding="{Binding AltitudeFt, StringFormat=0, TargetNullValue=''}" Width="58"/>
-                        <DataGridTextColumn Header="Lat" Binding="{Binding Lat, StringFormat=F4}" Width="56"/>
-                        <DataGridTextColumn Header="Lon" Binding="{Binding Lon, StringFormat=F4}" Width="56"/>
-                        <DataGridTextColumn Header="{local:Tr Ui_Note}" Binding="{Binding NoteMark}" Width="40" IsReadOnly="True"/>
-                    </DataGrid.Columns>
-                </DataGrid>
-                <WrapPanel Margin="0,6,0,0">
-                    <Button Content="↑" Click="MoveUp_Click"/>
-                    <Button Content="↓" Click="MoveDown_Click"/>
-                    <Button Content="{local:Tr Ui_Supprimer}" Click="Remove_Click"/>
-                    <Button Content="{local:Tr Ui_Inverser}" Click="Reverse_Click"/>
-                    <Button Content="{local:Tr Ui_Effacer}" Click="Clear_Click"/>
-                    <Button Content="{local:Tr Ui_Ouvrir_pln}" Click="Open_Click" ToolTip="{local:Tr Ui_Ouvre_un_plan_de_vol}"/>
-                    <Button Content="{local:Tr Ui_Plans_MSFS}" Click="MsfsPlans_Click" ToolTip="{local:Tr Ui_Plans_MSFS_tooltip}"/>
-                    <Button Content="{local:Tr Ui_Enregistrer_pln}" Click="Save_Click" ToolTip="{local:Tr Ui_Enregistre_la_route_en_plan}"/>
-                </WrapPanel>
-                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
-                           Text="{local:Tr Ui_Clic_sur_la_carte_point}"/>
-
-                <local:AirportSearchPanel x:Name="IfrAirportSearch"/>
                 <TextBlock x:Name="IfrDataLabel" Foreground="#FFD479" FontSize="10.5" TextWrapping="Wrap" Margin="0,0,0,2"/>
                 <UniformGrid Columns="2">
-                    <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Depart_OACI}"/>
-                        <TextBox x:Name="IfrDepBox" Text="LFPG" CharacterCasing="Upper" TextChanged="IfrAirport_Changed"/></StackPanel>
-                    <StackPanel><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Arrivee_OACI}"/>
-                        <TextBox x:Name="IfrArrBox" Text="LFMN" CharacterCasing="Upper" TextChanged="IfrAirport_Changed"/></StackPanel>
                     <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Piste_de_depart}"/>
                         <ComboBox x:Name="IfrDepRunwayBox" SelectionChanged="IfrRunway_Changed" ToolTip="{local:Tr Ui_Piste_conseillee_d_apres_le}"/></StackPanel>
                     <StackPanel><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Piste_d_arrivee}"/>
@@ -186,24 +165,16 @@
                         <ComboBox x:Name="IfrSidBox" SelectionChanged="IfrProcedure_Changed" DropDownClosed="IfrProcedureDropDown_Closed" ItemContainerStyle="{StaticResource ProcedureItem}"/></StackPanel>
                     <StackPanel><TextBlock Style="{StaticResource Label}" Text="STAR"/>
                         <ComboBox x:Name="IfrStarBox" SelectionChanged="IfrProcedure_Changed" DropDownClosed="IfrProcedureDropDown_Closed" ItemContainerStyle="{StaticResource ProcedureItem}"/></StackPanel>
-                    <StackPanel Margin="0,0,6,0"><TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Croisiere_FL}" ToolTip="{local:Tr Ui_Facultatif_ecarte_les_routes_ATS}"/>
-                        <TextBox x:Name="IfrFlBox" TextChanged="CruiseAlt_Changed" ToolTip="{local:Tr Ui_Facultatif_ecarte_les_routes_ATS_2}"/></StackPanel>
                 </UniformGrid>
                 <CheckBox x:Name="IfrProcedureMapCheck" Content="{local:Tr Ui_Afficher_les_SID_STAR_sur}" Foreground="#E8EEFC" Margin="0,6,0,0" IsChecked="True"
                           Click="IfrProcedure_Changed" ToolTip="{local:Tr Ui_Afficher_les_SID_STAR_tooltip}"/>
                 <TextBlock x:Name="IfrAirportInfo" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_DEGAGEMENT}"/>
-                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap" Text="{local:Tr Ui_Aeroports_de_detournement_codes_OACI}"/>
-                <TextBox x:Name="IfrAltnBox" CharacterCasing="Upper" TextChanged="Altn_Changed"
-                         ToolTip="{local:Tr Ui_Terrains_de_degagement_distance_cap}"/>
-                <TextBlock x:Name="IfrAltnInfo" Foreground="#FFD479" FontSize="11.5" TextWrapping="Wrap" Margin="0,4,0,0"/>
                 <CheckBox x:Name="IfrIlsCheck" Content="{local:Tr Ui_Ajouter_la_finale_ILS_indicative}" Margin="0,8,0,0" Foreground="#E8EEFC" IsChecked="True"
                           ToolTip="{local:Tr Ui_Ajoute_a_la_route_l}"/>
                 <CheckBox x:Name="IfrOpenSheetCheck" Content="{local:Tr Ui_Ouvrir_la_feuille_de_route}" Foreground="#E8EEFC" Margin="0,8,0,0" IsChecked="True"
                           ToolTip="{local:Tr Ui_Ouvrir_la_feuille_de_route_tooltip}"/>
                 <Button Content="{local:Tr Ui_Calculer_la_route_IFR}" Click="IfrCompute_Click" Margin="0,8,0,4"
                         ToolTip="{local:Tr Ui_Cherche_le_plus_court_chemin}"/>
-                <Button Content="{local:Tr Ui_Calculer_le_plan_de_vol}" Click="CalculatePlan_Click" Background="#0B5FB0" Foreground="White" Padding="8" FontWeight="SemiBold" Margin="0,0,0,4"/>
                 <TextBlock x:Name="IfrStatus" Style="{StaticResource Label}" TextWrapping="Wrap" Margin="0,0,0,4"/>
                 <TextBlock x:Name="IfrPerfInfo" Foreground="#BFE3FF" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,6"/>
                 </StackPanel>

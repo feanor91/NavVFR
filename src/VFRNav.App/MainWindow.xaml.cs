@@ -107,11 +107,12 @@ public partial class MainWindow : Window
         SetNotamLocked(_settings.NotamKey.Length > 0);
         _vacVisible = _settings.VacVisible;
         CommonPanel.IsExpanded = _settings.CommonPanelOpen;
-        VfrPanel.IsExpanded = _settings.VfrPanelOpen;
         IfrPanel.IsExpanded = _settings.IfrPanelOpen;
         SettingsPanel.IsExpanded = _settings.SettingsPanelOpen;
-        VfrAltnBox.Text = _settings.VfrAlternates;
-        IfrAltnBox.Text = _settings.IfrAlternates;
+        // Un seul champ : on reprend celui du type de navigation actif, sinon l'autre.
+        var (first, second) = string.Equals(_settings.ActiveMode, "ifr", StringComparison.OrdinalIgnoreCase)
+            ? (_settings.IfrAlternates, _settings.VfrAlternates) : (_settings.VfrAlternates, _settings.IfrAlternates);
+        AltnBox.Text = first.Length > 0 ? first : second;
         FillDepartureChoices();
         DepartureText = _settings.DepartureUtc;
         ForecastWindCheck.IsChecked = _settings.UseForecastWind;
@@ -120,8 +121,7 @@ public partial class MainWindow : Window
         _loadingParams = false;
 
         foreach (var wp in _settings.Route) _route.Add(wp);
-        VfrRouteGrid.ItemsSource = _route;
-        IfrRouteGrid.ItemsSource = _route;
+        RouteGrid.ItemsSource = _route;
         _route.CollectionChanged += OnRouteChanged;
 
         MapRenderer.RegisterStyleRenderer(typeof(AirspaceStyle), new AirspaceRenderer());
@@ -196,11 +196,9 @@ public partial class MainWindow : Window
         _settings.AirspaceFilter = ReadAirspaceFilter();
         _settings.VacVisible = _vacVisible;
         _settings.CommonPanelOpen = CommonPanel.IsExpanded;
-        _settings.VfrPanelOpen = VfrPanel.IsExpanded;
         _settings.IfrPanelOpen = IfrPanel.IsExpanded;
         _settings.SettingsPanelOpen = SettingsPanel.IsExpanded;
-        _settings.VfrAlternates = VfrAltnBox.Text.Trim();
-        _settings.IfrAlternates = IfrAltnBox.Text.Trim();
+        _settings.VfrAlternates = _settings.IfrAlternates = AltnBox.Text.Trim();
         _settings.DepartureUtc = DepartureText;
         _settings.UseForecastWind = ForecastWindCheck.IsChecked == true;
         _settings.ShowProcedureMap = IfrProcedureMapCheck.IsChecked == true;
@@ -230,7 +228,8 @@ public partial class MainWindow : Window
     // ---------- Données ----------
     private async Task LoadDataAsync(bool refreshWorld = false, bool refreshAirspaces = false)
     {
-        if (TypedCountries().Count == 0) { StatusText.Text = Loc.Get("xaml_Code_pays_invalide"); return; }
+        // Champ Pays vide : les terrains se chargent quand même ; seule une saisie illisible est signalée.
+        if (CountryBox.Text.Trim().Length > 0 && TypedCountries().Count == 0) { StatusText.Text = Loc.Get("xaml_Code_pays_invalide"); return; }
         try
         {
             StatusText.Text = Loc.Get("xaml_Chargement_des_terrains_du_monde");
@@ -371,7 +370,6 @@ public partial class MainWindow : Window
         if (info?.Feature?["ident"] is string ident && _airports.FirstOrDefault(a => a.Ident == ident) is { } apt)
         {
             _route.Add(apt.ToWaypoint());
-            SyncIfrAirports(AirportText.IfrCode(apt));
             ShowAerodrome(apt.Ident);
             e.Handled = true;
             return;
@@ -381,17 +379,6 @@ public partial class MainWindow : Window
         int n = _route.Count(w => !w.IsAirport) + 1;
         _route.Add(new Waypoint { Name = $"WP{n}", Lat = Math.Round(lat, 5), Lon = Math.Round(lon, 5) });
         e.Handled = true;
-    }
-
-    /// <summary>
-    /// En navigation IFR, un terrain cliqué sur la carte devient le départ si c'est le premier point de la route, sinon l'arrivée :
-    /// les champs d'aéroports IFR suivent la route au lieu de garder l'ancien couple.
-    /// </summary>
-    private void SyncIfrAirports(string icao)
-    {
-        if (_mode != FlightMode.Ifr) return;
-        var box = _route.Count <= 1 ? IfrDepBox : IfrArrBox;
-        if (box.Text != icao) box.Text = icao;
     }
 
     /// <summary>Longueur, en pixels, qu'il faut entre un point et son voisin le plus proche pour que son nom s'affiche (au-dessous, le nom recouvrirait le voisin).</summary>
@@ -517,7 +504,11 @@ public partial class MainWindow : Window
         foreach (var w in items) _route.Add(w);
     }
 
-    private void Clear_Click(object sender, RoutedEventArgs e) => _route.Clear();
+    private void Clear_Click(object sender, RoutedEventArgs e)
+    {
+        _route.Clear();
+        IfrDepBox.Text = IfrArrBox.Text = "";
+    }
 
     private async void Reload_Click(object sender, RoutedEventArgs e)
     {
@@ -668,28 +659,11 @@ public partial class MainWindow
         if (dlg.ShowDialog(this) == true) VacBox.Text = dlg.FolderName;
     }
 
-    /// <summary>
-    /// La liste des points de route existe dans les panneaux VFR et IFR : les deux montrent la même route et gardent
-    /// la même sélection. Les boutons et les cartes agissent sur celle du mode actif.
-    /// </summary>
-    private DataGrid RouteGrid => _mode == FlightMode.Ifr ? IfrRouteGrid : VfrRouteGrid;
-
-    private bool _syncingGrids;
-
-    private void RefreshRouteGrids()
-    {
-        VfrRouteGrid.Items.Refresh();
-        IfrRouteGrid.Items.Refresh();
-    }
+    private void RefreshRouteGrids() => RouteGrid.Items.Refresh();
 
     private void RouteGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
-        if (_syncingGrids || sender is not DataGrid grid) return;
-        var other = ReferenceEquals(grid, VfrRouteGrid) ? IfrRouteGrid : VfrRouteGrid;
-        _syncingGrids = true;
-        try { other.SelectedItem = grid.SelectedItem; }
-        finally { _syncingGrids = false; }
-        if (grid.SelectedItem is Waypoint { IsAirport: true } wp) ShowAerodrome(wp.Icao!);
+        if (RouteGrid.SelectedItem is Waypoint { IsAirport: true } wp) ShowAerodrome(wp.Icao!);
         OnRouteSelectionChanged();
     }
 

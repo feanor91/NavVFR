@@ -59,7 +59,7 @@ public partial class MainWindow
         if (!IsLoaded) return;
         var features = new List<IFeature>();
         _chosenPoints.Clear();
-        if (IfrProcedureMapCheck.IsChecked == true && IfrPanel.IsExpanded)
+        if (IfrProcedureMapCheck.IsChecked == true && _mode == FlightMode.Ifr && IfrPanel.IsExpanded)
         {
             Draw(features, ResolveIfrCode(IfrDepBox.Text), ProcedureKind.Sid, Chosen(IfrDepRunwayBox), _hoverSid ?? Chosen(IfrSidBox));
             Draw(features, ResolveIfrCode(IfrArrBox.Text), ProcedureKind.Star, Chosen(IfrArrRunwayBox), _hoverStar ?? Chosen(IfrStarBox));

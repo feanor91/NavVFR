@@ -19,12 +19,10 @@ public partial class MainWindow
     private FlightParameters ReadParamsFor(FlightMode mode) =>
         AircraftFor(mode) is { } a ? ReadParams() with { TasKt = a.CruiseKt, BurnLph = a.BurnLph } : ReadParams();
 
-    private System.Windows.Controls.TextBox AltnBox(FlightMode mode) => mode == FlightMode.Ifr ? IfrAltnBox : VfrAltnBox;
-
     /// <summary>Lignes de chaque terrain de dégagement du mode donné, vues depuis le dernier point de la route.</summary>
     private IReadOnlyList<string> AlternateLines(FlightMode mode)
     {
-        var codes = Alternates.Parse(AltnBox(mode).Text);
+        var codes = Alternates.Parse(AltnBox.Text);
         if (codes.Count == 0 || _route.Count == 0) return [];
         var info = Alternates.For(_route[^1], codes, _airports, ReadParamsFor(mode));
         var lines = info.Select(i => i.Line).ToList();
@@ -42,7 +40,6 @@ public partial class MainWindow
     private void RefreshAlternates()
     {
         if (!IsLoaded) return;
-        VfrAltnInfo.Text = string.Join("\n", AlternateLines(FlightMode.Vfr));
-        IfrAltnInfo.Text = string.Join("\n", AlternateLines(FlightMode.Ifr));
+        AltnInfo.Text = string.Join("\n", AlternateLines(_mode));
     }
 }
