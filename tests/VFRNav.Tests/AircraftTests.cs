@@ -71,7 +71,7 @@ public class AircraftCatalogTests
     {
         var catalog = AircraftCatalog.Load(TempFile());
 
-        Assert.Equal(3, catalog.All.Count);
+        Assert.Equal(4, catalog.All.Count);
         Assert.All(catalog.All, a => Assert.Empty(a.Validate()));
         Assert.Contains(catalog.All, a => a.Name.Contains("172"));
         Assert.Contains(catalog.All, a => a.Name.Contains("DR400"));
@@ -178,7 +178,7 @@ public class AircraftCatalogTests
         Assert.Equal("équipé IFR", back.Notes);
         Assert.Null(back.ServiceCeilingFt);
         Assert.Equal(AircraftCategory.Piston, back.Category);
-        Assert.Equal(3, again.All.Count);
+        Assert.Equal(4, again.All.Count);
         Directory.Delete(Path.GetDirectoryName(path)!, true);
     }
 
@@ -204,7 +204,7 @@ public class AircraftCatalogTests
         catalog.Remove(AircraftCatalog.A320NeoId);
 
         Assert.Equal(1, catalog.RestoreDefaults());
-        Assert.Equal(3, catalog.All.Count);
+        Assert.Equal(4, catalog.All.Count);
         Assert.Equal(110, catalog.Find(AircraftCatalog.Cessna172Id)!.CruiseKt);
         Assert.Equal(0, catalog.RestoreDefaults());
     }
@@ -218,7 +218,7 @@ public class AircraftCatalogTests
 
         var catalog = AircraftCatalog.Load(path);
 
-        Assert.Equal(3, catalog.All.Count);
+        Assert.Equal(4, catalog.All.Count);
         Assert.NotNull(catalog.LoadWarning);
         Directory.Delete(Path.GetDirectoryName(path)!, true);
     }

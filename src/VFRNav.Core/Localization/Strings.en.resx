@@ -1348,4 +1348,5 @@
   <data name="Countries_Chargement_des_espaces_aeriens" xml:space="preserve"><value>Loading airspaces ({0})…</value></data>
   <data name="Countries_Chargement_des_espaces_aeriens_n" xml:space="preserve"><value>Loading airspaces: {0} ({1}/{2})…</value></data>
   <data name="Countries_Echec" xml:space="preserve"><value>{0} countr(y/ies) not loaded: {1} (try "Reload").</value></data>
+  <data name="AircraftCatalog_Rafale_notes" xml:space="preserve"><value>Internal fuel only (about 4,700 kg), no drop tanks. Fuel burn, take-off speeds and climb rate are estimates for simulation, without afterburner (with it, fuel burn is several times higher). Ceiling 50,000 ft, Mach 1.8.</value></data>
 </root>

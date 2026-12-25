@@ -1348,4 +1348,5 @@
   <data name="Countries_Chargement_des_espaces_aeriens" xml:space="preserve"><value>Chargement des espaces aériens ({0})…</value></data>
   <data name="Countries_Chargement_des_espaces_aeriens_n" xml:space="preserve"><value>Chargement des espaces aériens : {0} ({1}/{2})…</value></data>
   <data name="Countries_Echec" xml:space="preserve"><value>{0} pays non chargé(s) : {1} (réessaie avec « Recharger »).</value></data>
+  <data name="AircraftCatalog_Rafale_notes" xml:space="preserve"><value>Carburant interne seul (environ 4 700 kg), sans bidons. Consommation, vitesses de décollage et taux de montée estimés pour la simulation, sans postcombustion (avec elle, la consommation est multipliée plusieurs fois). Plafond 50 000 ft, Mach 1,8.</value></data>
 </root>

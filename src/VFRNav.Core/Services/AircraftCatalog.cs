@@ -7,7 +7,7 @@ namespace VFRNav.Core.Services;
 
 /// <summary>
 /// Liste des appareils de l'utilisateur : création, lecture, modification, suppression, et sauvegarde dans
-/// <c>%AppData%\VFRNav\aircraft.json</c>. Au premier lancement, trois appareils sont créés (Cessna 172, DR400, A320neo).
+/// <c>%AppData%\VFRNav\aircraft.json</c>. Au premier lancement, quatre appareils sont créés (Cessna 172, DR400, A320neo, Rafale).
 /// </summary>
 public sealed class AircraftCatalog
 {
@@ -116,6 +116,7 @@ public sealed class AircraftCatalog
     public static readonly Guid Cessna172Id = new("a1720000-0000-4000-8000-000000000172");
     public static readonly Guid Dr400Id = new("d4000000-0000-4000-8000-000000000400");
     public static readonly Guid A320NeoId = new("a3200000-0000-4000-8000-00000000320e");
+    public static readonly Guid RafaleId = new("fa1e0000-0000-4000-8000-0000000fa1ec");
 
     /// <summary>
     /// Valeurs relevées sur le web, pour la planification d'un vol simulé ; elles ne remplacent pas le manuel de vol.
@@ -158,6 +159,18 @@ public sealed class AircraftCatalog
             V1Kt = 140, VrKt = 143, V2Kt = 147,   // indicatives : environ 70 t, volets 1+F ; varient avec la masse et la piste
             Notes = Loc.Get("AircraftCatalog_Croisiere_Mach_0_78_447") +
                     Loc.Get("AircraftCatalog_Consommation_2_200_a_2"),
+        },
+        new()
+        {
+            Id = RafaleId,
+            Name = "Dassault Rafale C",
+            Category = AircraftCategory.Jet,
+            Vfr = true, Ifr = true,
+            CruiseKt = 480, MaxKt = 1030, BurnLph = 3000, FuelCapacityL = 5875,
+            ServiceCeilingFt = 50000, CruiseAltFt = 30000,
+            ClimbFpm = 8000, DescentFpm = 4000,
+            V1Kt = 135, VrKt = 145, V2Kt = 165,   // indicatives, avion peu chargé
+            Notes = Loc.Get("AircraftCatalog_Rafale_notes"),
         },
     ];
 }
