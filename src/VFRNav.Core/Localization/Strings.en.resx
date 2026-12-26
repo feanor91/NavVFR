@@ -1380,4 +1380,23 @@
   <data name="Ui_CROISIERE" xml:space="preserve">
     <value>CRUISE</value>
   </data>
+  <data name="Ui_Bascule_VFR_IFR_tooltip" xml:space="preserve"><value>Switch from VFR to IFR (or back) at a route point. Also by right-clicking the map or the list.</value></data>
+  <data name="Rules_Passer_ici" xml:space="preserve"><value>Switch to {0} here</value></data>
+  <data name="Rules_A_partir_du_point" xml:space="preserve"><value>{0} from this point</value></data>
+  <data name="Rules_Entree_de_STAR" xml:space="preserve"><value>IFR at the entry of STAR {0} ({1})</value></data>
+  <data name="Rules_Supprimer" xml:space="preserve"><value>Remove the VFR/IFR switch</value></data>
+  <data name="Rules_Passage_en" xml:space="preserve"><value>▶ Switch to {0}.</value></data>
+  <data name="Rules_Remplacer_la_partie_IFR" xml:space="preserve"><value>Replace the IFR part of the route with the calculated route?</value></data>
+  <data name="Rules_Resume_VFR_IFR" xml:space="preserve"><value>Mixed flight: VFR from {0} to {1} ({2:0} NM), then IFR to {3} ({4:0} NM).</value></data>
+  <data name="Rules_Resume_IFR_VFR" xml:space="preserve"><value>Mixed flight: IFR from {0} to {1} ({2:0} NM), then VFR to {3} ({4:0} NM).</value></data>
+  <data name="Ui_Bidons" xml:space="preserve"><value>External tanks</value></data>
+  <data name="Ui_Bidons_tooltip" xml:space="preserve"><value>Counted full in endurance and range. Their drag and weight are not modelled: keep a margin.</value></data>
+  <data name="Tank_Aucun" xml:space="preserve"><value>No external tank</value></data>
+  <data name="Tank_Charge" xml:space="preserve"><value>{0} × {1:0} L (+{2:0} L)</value></data>
+  <data name="Tank_Emporte" xml:space="preserve"><value>Fuel on board (full): {0:N0} L.</value></data>
+  <data name="Tank_Emporte_avec" xml:space="preserve"><value>Fuel on board (full): {0:N0} L, of which {1:N0} L internal and {2} external tank(s) of {3:0} L. Tank drag and weight not modelled.</value></data>
+  <data name="Aircraft_Bidons_invalides" xml:space="preserve"><value>External tanks: positive volumes and at most 8 tanks.</value></data>
+  <data name="AircraftWindow_Bidons_volumes" xml:space="preserve"><value>External tanks: volumes in L (optional)</value></data>
+  <data name="AircraftWindow_Bidons_tooltip" xml:space="preserve"><value>Possible volumes separated by spaces, e.g. 1250 2000.</value></data>
+  <data name="AircraftWindow_Bidons_nombre" xml:space="preserve"><value>External tanks: maximum number</value></data>
 </root>

@@ -32,7 +32,42 @@ public partial class MainWindow
     private static string IfrDefaultFl(Aircraft a) => Fmt(Math.Max(MinIfrFlForAirways, Math.Round(a.CruiseAltFt / 100)));
 
     /// <summary>Appareil choisi (le même en VFR et en IFR).</summary>
-    private Aircraft? ActiveAircraft => AircraftBox.SelectedItem as Aircraft;
+    private Aircraft? ActiveAircraft => (AircraftBox.SelectedItem as Aircraft)?.WithTanks(_settings.TankCount, _settings.TankLiters);
+
+    private bool _fillingTanks;
+
+    /// <summary>Choix des bidons de l'appareil ; caché quand il n'en emporte pas.</summary>
+    private void FillTanks()
+    {
+        var aircraft = AircraftBox.SelectedItem as Aircraft;
+        var loads = aircraft?.TankLoads() ?? [];
+        TankPanel.Visibility = loads.Count > 0 ? Visibility.Visible : Visibility.Collapsed;
+        var items = new List<TankLoad> { new(0, 0, Loc.Get("Tank_Aucun")) };
+        items.AddRange(loads.Select(l => new TankLoad(l.Count, l.Liters, Loc.F(Loc.FormatCulture, "Tank_Charge", l.Count, l.Liters, l.Count * l.Liters))));
+        _fillingTanks = true;
+        TankBox.ItemsSource = items;
+        TankBox.SelectedItem = items.FirstOrDefault(i => i.Count == _settings.TankCount && i.Liters == _settings.TankLiters) ?? items[0];
+        _fillingTanks = false;
+    }
+
+    private void Tank_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (_fillingTanks || !_aircraftReady || TankBox.SelectedItem is not TankLoad load) return;
+        _settings.TankCount = load.Count;
+        _settings.TankLiters = load.Liters;
+        AfterAircraftChange();
+    }
+
+    private sealed record TankLoad(int Count, double Liters, string Text);
+
+    /// <summary>« Carburant emporté » pour la feuille de route : réservoirs internes et bidons.</summary>
+    private string? FuelOnBoardLine()
+    {
+        if (ActiveAircraft is not { } loaded || AircraftBox.SelectedItem is not Aircraft clean) return null;
+        return loaded.FuelCapacityL > clean.FuelCapacityL
+            ? Loc.F(Loc.FormatCulture, "Tank_Emporte_avec", loaded.FuelCapacityL, clean.FuelCapacityL, _settings.TankCount, _settings.TankLiters)
+            : Loc.F(Loc.FormatCulture, "Tank_Emporte", loaded.FuelCapacityL);
+    }
 
     private Aircraft? AircraftFor(FlightMode mode) => ActiveAircraft;
 
@@ -74,7 +109,7 @@ public partial class MainWindow
     /// <summary>Altitude de croisière du type de navigation actif : champ « Croisière (ft) » en VFR, niveau de vol en IFR.</summary>
     private double CurrentCruiseAltFt()
     {
-        if (_mode == FlightMode.Ifr)
+        if (_mode == FlightMode.Ifr && !Mixed)
         {
             if (double.TryParse(IfrFlBox.Text.Trim().Replace(',', '.'), NumberStyles.Float, CultureInfo.InvariantCulture, out double fl) && fl > 0)
                 return fl * 100;
@@ -86,7 +121,7 @@ public partial class MainWindow
     /// <summary>Change l'altitude de croisière du type de navigation actif (glisser dans le profil, ouverture d'un .pln).</summary>
     private void SetCruiseAlt(double ft)
     {
-        if (_mode == FlightMode.Ifr) IfrFlBox.Text = Fmt(Math.Round(ft / 100));
+        if (_mode == FlightMode.Ifr && !Mixed) IfrFlBox.Text = Fmt(Math.Round(ft / 100));
         else VfrAltBox.Text = Fmt(ft);
     }
 
@@ -102,19 +137,30 @@ public partial class MainWindow
     private void UpdateModeUi()
     {
         bool ifr = _mode == FlightMode.Ifr;
+        bool mixed = _mixedShown = Mixed;
+        bool vfr = !ifr || mixed;
+        ifr |= mixed;
         // Le panneau IFR qui réapparaît est déplié.
         if (ifr && IfrPanel.Visibility != Visibility.Visible) IfrPanel.IsExpanded = true;
-        VfrCheck.IsChecked = !ifr;
+        VfrCheck.IsChecked = vfr;
         IfrCheck.IsChecked = ifr;
         IfrPanel.Visibility = ifr ? Visibility.Visible : Visibility.Collapsed;
         IfrCruisePanel.Visibility = ifr ? Visibility.Visible : Visibility.Collapsed;
-        VfrCruisePanel.Visibility = ifr ? Visibility.Collapsed : Visibility.Visible;
+        VfrCruisePanel.Visibility = vfr ? Visibility.Visible : Visibility.Collapsed;
         RefreshProcedureMap();
     }
 
     private void FlightType_Click(object sender, RoutedEventArgs e)
     {
-        SetMode(ReferenceEquals(sender, IfrCheck) ? FlightMode.Ifr : FlightMode.Vfr);
+        var mode = ReferenceEquals(sender, IfrCheck) ? FlightMode.Ifr : FlightMode.Vfr;
+        // Vol mixte : décocher une case le ramène à l'autre type seul.
+        if (Mixed)
+        {
+            mode = mode == FlightMode.Ifr ? FlightMode.Vfr : FlightMode.Ifr;
+            _mode = mode;
+            RemoveSwitch();
+        }
+        SetMode(mode);
         UpdateModeUi();   // recocher la case si on a cliqué sur celle qui était déjà active
         FormRouteFromEnds();
     }
@@ -144,7 +190,7 @@ public partial class MainWindow
     {
         double ft = CurrentCruiseAltFt();
         string level = ft >= 18000 ? $"FL{ft / 100:000}" : string.Create(VFRNav.Core.Localization.Loc.FormatCulture, $"{ft:N0} ft");
-        return Loc.F("Aircraft_croisiere", level, (_mode == FlightMode.Ifr ? "IFR" : "VFR")) + (ActiveAircraft is { } a ? " · " + a.Name : "");
+        return Loc.F("Aircraft_croisiere", level, (Mixed ? "VFR/IFR" : _mode == FlightMode.Ifr ? "IFR" : "VFR")) + (ActiveAircraft is { } a ? " · " + a.Name : "");
     }
 
     private void AfterAircraftChange()
@@ -172,6 +218,8 @@ public partial class MainWindow
             VfrAltBox.Text = Fmt(a.CruiseAltFt);
             IfrFlBox.Text = IfrDefaultFl(a);
             SetMilitaryMode(a.Military);
+            if (Mixed && a.Vfr && a.Ifr) _mode = FlightMode.Vfr;
+            else if (Mixed) { FlightRules.Clear(_route); RefreshRouteGrids(); RefreshRoute(); }
         }
         AfterAircraftChange();
         FormRouteFromEnds();
@@ -205,6 +253,7 @@ public partial class MainWindow
 
     private void UpdateAircraftUi()
     {
+        FillTanks();
         AircraftInfo.Text = Describe(ActiveAircraft, _mode);
     }
 

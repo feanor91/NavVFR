@@ -34,7 +34,9 @@ public sealed record FlightSheetInput(
     string? SigmetNote = null,
     IReadOnlyList<ForecastRow>? Forecast = null,
     DateTimeOffset? Departure = null,
-    IReadOnlyList<string>? PerformanceLines = null);
+    IReadOnlyList<string>? PerformanceLines = null,
+    string? FuelOnBoard = null,
+    string? FuelWarning = null);
 
 /// <summary>Construit la feuille de route (A4) : tableau de navigation, relief, terrains, météo, zones et balises.</summary>
 public static class FlightSheetBuilder
@@ -87,6 +89,9 @@ public static class FlightSheetBuilder
         doc.Blocks.Add(Small(Loc.Get("FlightSheetBuilder_Le_carburant_est_calcule_avec")
             + Loc.Get("FlightSheetBuilder_verifie_les_dans_son_manuel")));
 
+        if (input.FuelOnBoard is { } onBoard) doc.Blocks.Add(Plain(onBoard));
+        if (input.FuelWarning is { } shortFuel) doc.Blocks.Add(Plain("⚠ " + shortFuel));
+
         // --- Performances (IFR) : vitesses de décollage, altitude atteignable, TOC et TOD
         if (input.PerformanceLines is { Count: > 0 } performance)
         {
@@ -103,7 +108,8 @@ public static class FlightSheetBuilder
         for (int i = 0; i < input.Log.Legs.Count; i++)
         {
             var l = input.Log.Legs[i];
-            navRows.Add([(i + 1).ToString(Fr), $"{l.From} → {l.To}", l.DistanceNm.ToString("0.0", Fr), $"{l.TrueCourse:000}°", $"{l.MagneticCourse:000}°",
+            string rules = FlightRules.SwitchIndex(input.Route) < 0 ? "" : FlightRules.IsIfrLeg(input.Route, i) ? " (IFR)" : " (VFR)";
+            navRows.Add([(i + 1).ToString(Fr), $"{l.From} → {l.To}{rules}", l.DistanceNm.ToString("0.0", Fr), $"{l.TrueCourse:000}°", $"{l.MagneticCourse:000}°",
                 $"{l.WindCorrection:+0;-0;0}°", $"{l.MagneticHeading:000}°", $"{l.GroundSpeedKt:0}", l.Time, l.FuelL.ToString("0.0", Fr), l.Eta, ""]);
         }
         navRows.Add(["", Loc.Get("FlightSheetBuilder_Total"), input.Log.TotalDistanceNm.ToString("0.0", Fr), "", "", "", "", "", NavMath.FormatTime(input.Log.TotalMinutes),
@@ -131,7 +137,7 @@ public static class FlightSheetBuilder
             $"{w.Lat.ToString("0.0000", Fr)}, {w.Lon.ToString("0.0000", Fr)}",
             w.IsAirport && w.ElevationFt > 0 ? w.ElevationFt.ToString("N0", Fr) + " ft" : "",
             input.Briefings is { } bs && i < bs.Count ? bs[i].AltitudeFt.ToString("N0", Fr) + " ft" : (w.AltitudeFt ?? p.CruiseAltFt).ToString("N0", Fr) + " ft",
-            w.Notes?.Trim() ?? ""
+            string.Join(" ", new[] { w.Rules is null ? null : Loc.F("Rules_Passage_en", w.Rules), w.Notes?.Trim() }.Where(t => !string.IsNullOrEmpty(t)))
         }).ToList();
         doc.Blocks.Add(MakeTable(["N°", Loc.Get("FlightSheetBuilder_Point"), Loc.Get("FlightSheetBuilder_Position"), Loc.Get("FlightSheetBuilder_Elev"), Loc.Get("FlightSheetBuilder_Altitude_prevue"), Loc.Get("FlightSheetBuilder_Notes")], pointRows, [0.4, 1.3, 2.1, 0.9, 1.1, 4.6], rightFrom: 99));
 

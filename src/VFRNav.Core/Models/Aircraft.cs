@@ -35,6 +35,10 @@ public sealed class Aircraft
     /// <summary>Carburant utilisable, en litres.</summary>
     public double FuelCapacityL { get; set; } = 100;
 
+    /// <summary>Volumes de bidons externes emportables, en litres (vide = pas de bidons), et leur nombre maximal.</summary>
+    public List<double> TankSizesL { get; set; } = [];
+    public int MaxTanks { get; set; }
+
     /// <summary>Plafond pratique en pieds ; null = non renseigné.</summary>
     public double? ServiceCeilingFt { get; set; }
 
@@ -85,6 +89,22 @@ public sealed class Aircraft
 
     public Aircraft Clone() => (Aircraft)MemberwiseClone();
 
+    /// <summary>Chargements de bidons possibles : (nombre, volume unitaire en litres), du plus petit total au plus grand.</summary>
+    public IReadOnlyList<(int Count, double Liters)> TankLoads() =>
+        [.. TankSizesL.Where(l => l > 0).Distinct()
+            .SelectMany(l => Enumerable.Range(1, Math.Max(0, MaxTanks)).Select(n => (Count: n, Liters: l)))
+            .OrderBy(x => x.Count * x.Liters).ThenBy(x => x.Count)];
+
+    /// <summary>Le même appareil avec ses bidons pleins : un chargement qu'il ne propose pas est ignoré.
+    /// La traînée et la masse des bidons ne changent ni la vitesse ni la consommation.</summary>
+    public Aircraft WithTanks(int count, double liters)
+    {
+        if (!TankLoads().Contains((count, liters))) return this;
+        var loaded = Clone();
+        loaded.FuelCapacityL += count * liters;
+        return loaded;
+    }
+
     /// <summary>Problèmes qui empêchent d'utiliser cette fiche ; vide = valide.</summary>
     public IReadOnlyList<string> Validate()
     {
@@ -95,6 +115,7 @@ public sealed class Aircraft
         if (!(MaxKt >= CruiseKt)) errors.Add(Loc.Get("Aircraft_La_vitesse_maximale_ne_peut"));
         if (!(BurnLph > 0)) errors.Add(Loc.Get("Aircraft_La_consommation_doit_etre_positive"));
         if (!(FuelCapacityL > 0)) errors.Add(Loc.Get("Aircraft_Le_carburant_utilisable_doit_etre"));
+        if (MaxTanks is < 0 or > 8 || TankSizesL.Any(l => !(l > 0))) errors.Add(Loc.Get("Aircraft_Bidons_invalides"));
         if (!(CruiseAltFt >= 0)) errors.Add(Loc.Get("Aircraft_L_altitude_de_croisiere_ne"));
         if (ClimbFpm is { } c && !(c > 0)) errors.Add(Loc.Get("Aircraft_Le_taux_de_montee_doit"));
         if (DescentFpm is { } d && !(d > 0)) errors.Add(Loc.Get("Aircraft_Le_taux_de_descente_doit"));

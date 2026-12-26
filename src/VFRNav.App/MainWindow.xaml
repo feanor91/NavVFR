@@ -60,6 +60,10 @@
                     <Button DockPanel.Dock="Right" Content="{local:Tr Ui_Gerer}" Click="Manage_Click" Margin="6,0,0,0" ToolTip="{local:Tr Ui_Creer_modifier_dupliquer_ou_supprimer}"/>
                     <ComboBox x:Name="AircraftBox" DisplayMemberPath="Name" SelectionChanged="Aircraft_Changed" VerticalAlignment="Top"/>
                 </DockPanel>
+                <StackPanel x:Name="TankPanel" Visibility="Collapsed" Margin="0,4,0,0">
+                    <TextBlock Style="{StaticResource Label}" Text="{local:Tr Ui_Bidons}" ToolTip="{local:Tr Ui_Bidons_tooltip}"/>
+                    <ComboBox x:Name="TankBox" DisplayMemberPath="Text" SelectionChanged="Tank_Changed" ToolTip="{local:Tr Ui_Bidons_tooltip}"/>
+                </StackPanel>
                 <TextBlock x:Name="AircraftInfo" Foreground="#E8EEFC" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
 
                 <TextBlock Style="{StaticResource Header}" Text="{local:Tr Ui_ROUTE}"/>
@@ -71,7 +75,7 @@
                 </UniformGrid>
                 <DataGrid x:Name="RouteGrid" SelectionChanged="RouteGrid_SelectionChanged" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False"
                           HeadersVisibility="Column" Height="190" CellEditEnding="RouteGrid_CellEditEnding"
-                          SelectionMode="Single" GridLinesVisibility="Horizontal">
+                          SelectionMode="Single" GridLinesVisibility="Horizontal" PreviewMouseRightButtonUp="RouteGrid_RightClick">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Nom" Binding="{Binding Name}" Width="*"/>
                         <DataGridTextColumn Header="Alt (ft)" Binding="{Binding AltitudeFt, StringFormat=0, TargetNullValue=''}" Width="58"/>
@@ -86,6 +90,7 @@
                     <Button Content="{local:Tr Ui_Supprimer}" Click="Remove_Click"/>
                     <Button Content="{local:Tr Ui_Inverser}" Click="Reverse_Click"/>
                     <Button Content="{local:Tr Ui_Effacer}" Click="Clear_Click"/>
+                    <Button Content="VFR / IFR…" Click="RulesButton_Click" ToolTip="{local:Tr Ui_Bascule_VFR_IFR_tooltip}"/>
                     <Button Content="{local:Tr Ui_Ouvrir_pln}" Click="Open_Click" ToolTip="{local:Tr Ui_Ouvre_un_plan_de_vol}"/>
                     <Button Content="{local:Tr Ui_Plans_MSFS}" Click="MsfsPlans_Click" ToolTip="{local:Tr Ui_Plans_MSFS_tooltip}"/>
                     <Button Content="{local:Tr Ui_Enregistrer_pln}" Click="Save_Click" ToolTip="{local:Tr Ui_Enregistre_la_route_en_plan}"/>

@@ -115,7 +115,8 @@ public partial class MainWindow
             SetBusyDetail(PlanStatus.Text);
             await ShowForecastAsync(route, p, cts.Token);
             log = ComputeRouteLog(route, p);   // le vent prévu vient d'arriver, s'il est demandé
-            var input = new FlightSheetInput(route, p, log, terrain, terrainNote, crossings, navaids, obstacles, obstacleNote, airports, image, weatherNote, DateTimeOffset.Now, briefings, altitudes, AlternateLines(_mode), sigmets, sigmetNote, _forecastRows.Count > 0 ? _forecastRows : null, DepartureUtc(), _mode == FlightMode.Ifr ? VerticalLines() : null);
+            var input = new FlightSheetInput(route, p, log, terrain, terrainNote, crossings, navaids, obstacles, obstacleNote, airports, image, weatherNote, DateTimeOffset.Now, briefings, altitudes, AlternateLines(_mode), sigmets, sigmetNote, _forecastRows.Count > 0 ? _forecastRows : null, DepartureUtc(), _mode == FlightMode.Ifr || Mixed ? VerticalLines() : null,
+                FuelOnBoardLine(), ActiveAircraft is { } plane ? FuelCheck.Message(plane, _mode, log) : null);
             var document = FlightSheetBuilder.Build(input);
             string title = Loc.F("Plan_Feuille_de_route", route[0].Icao ?? route[0].Name, route[^1].Icao ?? route[^1].Name);
             new FlightSheetWindow(document, title) { Owner = this }.Show();
@@ -144,14 +145,14 @@ public partial class MainWindow
         var zones = _airspaces.Where(z => z.IsRtba).ToList();
         if (zones.Count == 0) return Loc.Get("LowLevel_Aucune_zone");
 
-        var anchors = _route.Where(w => !LowLevelRouter.IsGenerated(w)).ToList();
+        var anchors = _route.Where(w => !LowLevelRouter.IsGenerated(w) || w.Rules is not null).ToList();
         var built = new List<Waypoint> { anchors.Count > 0 ? anchors[0] : _route[0] };
         double networkNm = 0, outsideNm = 0;
         int number = 1;
         for (int i = 1; i < anchors.Count; i++)
         {
             var (a, b) = (anchors[i - 1], anchors[i]);
-            if (await Task.Run(() => LowLevelRouter.Find((a.Lat, a.Lon), (b.Lat, b.Lon), zones), ct) is { } path)
+            if (!FlightRules.IsIfrLeg(anchors, i - 1) && await Task.Run(() => LowLevelRouter.Find((a.Lat, a.Lon), (b.Lat, b.Lon), zones), ct) is { } path)
             {
                 networkNm += path.NetworkNm;
                 outsideNm += path.OutsideNm;
@@ -173,6 +174,12 @@ public partial class MainWindow
                 if (legs.Count == 0) legs = [i];
                 double ground = legs.Max(l => terrain.LegMaxFt(l) ?? 0);
                 built[i].AltitudeFt = Math.Ceiling((ground + LowLevelRouter.HeightAglFt(zones, built[i].Lat, built[i].Lon)) / 100) * 100;
+            }
+            // Le point de bascule prend l'altitude du point très basse altitude qui le touche.
+            if (FlightRules.SwitchIndex(built) is int k and > 0)
+            {
+                var low = built[built[k].Rules == FlightRules.Ifr ? k - 1 : k + 1];
+                if (LowLevelRouter.IsGenerated(low) && low.AltitudeFt is { } ft) built[k].AltitudeFt = ft;
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException)

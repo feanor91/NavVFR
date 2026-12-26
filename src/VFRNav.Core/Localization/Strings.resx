@@ -1380,4 +1380,23 @@
   <data name="Ui_CROISIERE" xml:space="preserve">
     <value>CROISIÈRE</value>
   </data>
+  <data name="Ui_Bascule_VFR_IFR_tooltip" xml:space="preserve"><value>Passer de VFR à IFR (ou l'inverse) à un point de la route. Aussi au clic droit sur la carte ou la liste.</value></data>
+  <data name="Rules_Passer_ici" xml:space="preserve"><value>Passer en {0} ici</value></data>
+  <data name="Rules_A_partir_du_point" xml:space="preserve"><value>{0} à partir de ce point</value></data>
+  <data name="Rules_Entree_de_STAR" xml:space="preserve"><value>IFR à l'entrée de la STAR {0} ({1})</value></data>
+  <data name="Rules_Supprimer" xml:space="preserve"><value>Supprimer la bascule VFR/IFR</value></data>
+  <data name="Rules_Passage_en" xml:space="preserve"><value>▶ Passage en {0}.</value></data>
+  <data name="Rules_Remplacer_la_partie_IFR" xml:space="preserve"><value>Remplacer la partie IFR de la route par la route calculée ?</value></data>
+  <data name="Rules_Resume_VFR_IFR" xml:space="preserve"><value>Vol mixte : VFR de {0} à {1} ({2:0} NM), puis IFR jusqu'à {3} ({4:0} NM).</value></data>
+  <data name="Rules_Resume_IFR_VFR" xml:space="preserve"><value>Vol mixte : IFR de {0} à {1} ({2:0} NM), puis VFR jusqu'à {3} ({4:0} NM).</value></data>
+  <data name="Ui_Bidons" xml:space="preserve"><value>Bidons</value></data>
+  <data name="Ui_Bidons_tooltip" xml:space="preserve"><value>Comptés pleins dans l'autonomie et la portée. Leur traînée et leur masse ne sont pas comptées : prévois une marge.</value></data>
+  <data name="Tank_Aucun" xml:space="preserve"><value>Aucun bidon</value></data>
+  <data name="Tank_Charge" xml:space="preserve"><value>{0} × {1:0} L (+{2:0} L)</value></data>
+  <data name="Tank_Emporte" xml:space="preserve"><value>Carburant emporté (pleins faits) : {0:N0} L.</value></data>
+  <data name="Tank_Emporte_avec" xml:space="preserve"><value>Carburant emporté (pleins faits) : {0:N0} L, dont {1:N0} L internes et {2} bidon(s) de {3:0} L. Traînée et masse des bidons non comptées.</value></data>
+  <data name="Aircraft_Bidons_invalides" xml:space="preserve"><value>Bidons : volumes positifs et 8 bidons au plus.</value></data>
+  <data name="AircraftWindow_Bidons_volumes" xml:space="preserve"><value>Bidons : volumes en L (facultatif)</value></data>
+  <data name="AircraftWindow_Bidons_tooltip" xml:space="preserve"><value>Volumes possibles séparés par un espace, par exemple 1250 2000.</value></data>
+  <data name="AircraftWindow_Bidons_nombre" xml:space="preserve"><value>Bidons : nombre maximal</value></data>
 </root>

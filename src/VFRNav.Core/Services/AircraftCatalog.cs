@@ -171,6 +171,7 @@ public sealed class AircraftCatalog
             ClimbFpm = 8000, DescentFpm = 4000,
             V1Kt = 135, VrKt = 145, V2Kt = 165,   // indicatives, avion peu chargé
             Notes = Loc.Get("AircraftCatalog_Rafale_notes"), Military = true,
+            TankSizesL = [1250, 2000], MaxTanks = 3,
         },
     ];
 }

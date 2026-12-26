@@ -8,6 +8,7 @@ using Mapsui.Projections;
 using Mapsui.Styles;
 using NetTopologySuite.Geometries;
 using VFRNav.Core.Ifr;
+using VFRNav.Core.Services;
 using VFRNav.Core.Models;
 
 namespace VFRNav.App;
@@ -59,9 +60,13 @@ public partial class MainWindow
         if (!IsLoaded) return;
         var features = new List<IFeature>();
         _chosenPoints.Clear();
-        if (IfrProcedureMapCheck.IsChecked == true && _mode == FlightMode.Ifr)
+        if (IfrProcedureMapCheck.IsChecked == true && (_mode == FlightMode.Ifr || Mixed))
         {
+            // Vol mixte : pas de SID pour un départ à vue, pas de STAR pour une arrivée à vue.
+            var part = FlightRules.IfrPart(_route);
+            if (part is null || part.Value.From == 0)
             Draw(features, ResolveIfrCode(IfrDepBox.Text), ProcedureKind.Sid, Chosen(IfrDepRunwayBox), _hoverSid ?? Chosen(IfrSidBox));
+            if (part is null || part.Value.To == _route.Count - 1)
             Draw(features, ResolveIfrCode(IfrArrBox.Text), ProcedureKind.Star, Chosen(IfrArrRunwayBox), _hoverStar ?? Chosen(IfrStarBox));
         }
         _procedureLayer.Features = features;

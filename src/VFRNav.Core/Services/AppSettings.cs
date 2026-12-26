@@ -48,6 +48,10 @@ public sealed class AppSettings
     /// <summary>Appareil choisi pour chaque type de navigation (null = le premier de la liste).</summary>
     public Guid? AircraftId { get; set; }
 
+    /// <summary>Bidons emportés : nombre et volume unitaire ; 0 = aucun.</summary>
+    public int TankCount { get; set; }
+    public double TankLiters { get; set; }
+
     /// <summary>Anciens réglages (une liste par type de navigation), lus tant que <see cref="AircraftId"/> est vide.</summary>
     public Guid? VfrAircraftId { get; set; }
     public Guid? IfrAircraftId { get; set; }

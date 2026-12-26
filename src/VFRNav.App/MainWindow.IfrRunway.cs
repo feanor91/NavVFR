@@ -45,7 +45,7 @@ public partial class MainWindow
         else if (ReferenceEquals(sender, IfrArrBox)) { _arrRunwayPinned = false; _arrAdvice = null; }
         ApplyTypedEnd(sender);
         // En IFR, les pistes et les SID / STAR du terrain choisi doivent se voir aussitôt.
-        if (_mode == FlightMode.Ifr && sender is TextBox typed && AirportByCode(ResolveIfrCode(typed.Text)) is not null) IfrPanel.IsExpanded = true;
+        if ((_mode == FlightMode.Ifr || Mixed) && sender is TextBox typed && AirportByCode(ResolveIfrCode(typed.Text)) is not null) IfrPanel.IsExpanded = true;
         RefreshIfrChoices();
     }
 
@@ -56,7 +56,7 @@ public partial class MainWindow
     private void ApplyTypedEnd(object sender)
     {
         if (_syncingEnds || _loadingParams || sender is not TextBox box) return;
-        if (_mode == FlightMode.Ifr && !(_route.Count <= 2 && _route.All(w => w.IsAirport))) return;
+        if ((_mode == FlightMode.Ifr || Mixed) && !(_route.Count <= 2 && _route.All(w => w.IsAirport))) return;
         if (box.Text.Trim().Length < 4 || AirportByCode(box.Text.Trim()) is not { } airport) return;
         _syncingEnds = true;
         try

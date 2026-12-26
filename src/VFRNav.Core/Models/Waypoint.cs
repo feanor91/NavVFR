@@ -18,12 +18,15 @@ public sealed class Waypoint
     /// <summary>Altitude prévue à ce point, en pieds (AMSL) ; null = altitude de croisière du vol.</summary>
     public double? AltitudeFt { get; set; }
 
+    /// <summary>Changement de règles de vol à partir de ce point : « IFR » ou « VFR » (voir <see cref="Services.FlightRules"/>) ; null = aucun.</summary>
+    public string? Rules { get; set; }
+
     public bool IsAirport => !string.IsNullOrEmpty(Icao);
 
     [JsonIgnore]
     public bool HasNotes => !string.IsNullOrWhiteSpace(Notes);
 
-    /// <summary>Repère affiché dans la liste de route quand le point a une note.</summary>
+    /// <summary>Repère affiché dans la liste de route : bascule VFR/IFR, sinon note.</summary>
     [JsonIgnore]
-    public string NoteMark => HasNotes ? "📝" : "";
+    public string NoteMark => Rules ?? (HasNotes ? "📝" : "");
 }

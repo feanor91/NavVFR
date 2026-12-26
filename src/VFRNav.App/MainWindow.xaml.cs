@@ -141,6 +141,7 @@ public partial class MainWindow : Window
         map.Layers.Add(_waypointLayer);
         map.Layers.Add(_aircraftLayer);
         map.Tapped += OnMapTapped;
+        MapControl.MouseRightButtonUp += Map_RightClick;
         MapControl.MouseMove += OnMapMouseMove;
         MapControl.PreviewMouseLeftButtonDown += OnDragStart;
         MapControl.PreviewMouseMove += OnDragMove;
@@ -410,7 +411,16 @@ public partial class MainWindow : Window
 
         // Chaque branche suit le grand cercle (celui que mesurent la distance et le cap du log), pas la droite de la projection.
         var lineFeatures = new List<IFeature>();
-        foreach (var segment in RouteGeometry.GreatCircleLines(_route.ToList()))
+        // La partie IFR d'un vol mixte se trace en violet.
+        var all = _route.ToList();
+        int join = FlightRules.SwitchIndex(all);
+        var parts = join < 0 ? [(all, false)] : new List<(List<Waypoint> Points, bool Ifr)>
+        {
+            (all.GetRange(0, join + 1), all[join].Rules == FlightRules.Vfr),
+            (all.GetRange(join, all.Count - join), all[join].Rules == FlightRules.Ifr),
+        };
+        foreach (var (points, ifrPart) in parts)
+        foreach (var segment in RouteGeometry.GreatCircleLines(points))
         {
             var line = new LineString(segment.Select(q =>
             {
@@ -419,7 +429,7 @@ public partial class MainWindow : Window
             }).ToArray());
             var lf = new GeometryFeature(line);
             lf.Styles.Add(new VectorStyle { Line = new Pen(Color.White, 8) });
-            lf.Styles.Add(new VectorStyle { Line = new Pen(Color.FromArgb(255, 228, 40, 30), 4) });
+            lf.Styles.Add(new VectorStyle { Line = new Pen(ifrPart ? Color.FromArgb(255, 124, 58, 237) : Color.FromArgb(255, 228, 40, 30), 4) });
             lineFeatures.Add(lf);
         }
         _routeLayer.Features = lineFeatures;
@@ -438,7 +448,8 @@ public partial class MainWindow : Window
                 Outline = new Pen(Color.White, 2)
             });
             f.Styles.Add(new LabelStyle { Text = (i + 1).ToString(), ForeColor = Color.White, BackColor = new Brush(Color.Transparent) });
-            if (!string.IsNullOrWhiteSpace(_route[i].Name)) f.Styles.Add(PointNameLabel(_route[i].Name, NearestNeighbour(pts, i)));
+            if (!string.IsNullOrWhiteSpace(_route[i].Name)) f.Styles.Add(PointNameLabel(
+                _route[i].Rules is { } rules && i == join ? $"{_route[i].Name} ▸ {rules}" : _route[i].Name, NearestNeighbour(pts, i)));
             markers.Add(f);
         }
         _waypointLayer.Features = markers;
@@ -500,6 +511,7 @@ public partial class MainWindow : Window
     private void Reverse_Click(object sender, RoutedEventArgs e)
     {
         var items = _route.Reverse().ToList();
+        FlightRules.Invert(items);
         _route.Clear();
         foreach (var w in items) _route.Add(w);
     }

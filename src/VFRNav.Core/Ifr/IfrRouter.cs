@@ -88,13 +88,56 @@ public static class IfrRouter
 
     private sealed record Anchor(string Node, double Cost, string? Procedure, IReadOnlyList<IfrRoutePoint> Points, IfrLegSource Source);
 
+    /// <summary>Au-delà, un point de bascule VFR/IFR rejoint la procédure par le réseau plutôt qu'en direct.</summary>
+    public const double JoinDirectNm = 100;
+
+    /// <summary>Identifiant du point fictif qui représente un point de bascule : aucune procédure ne le porte.</summary>
+    private const string JoinIdent = "#JOIN";
+
     public static IfrPlanResult Plan(IfrNavData data, string departure, string arrival, IfrPlanOptions? options = null)
     {
-        options ??= new IfrPlanOptions();
         var dep = data.Find(departure);
         var arr = data.Find(arrival);
         if (dep is null) return Fail(Loc.F("IfrRouter_Terrain_de_depart_inconnu", departure));
         if (arr is null) return Fail(Loc.F("IfrRouter_Terrain_d_arrivee_inconnu", arrival));
+        return PlanBetween(data, dep, arr, options ?? new IfrPlanOptions());
+    }
+
+    /// <summary>Partie IFR d'un vol commencé à vue : du point de bascule au terrain d'arrivée. La route rendue ne contient pas le point de bascule.</summary>
+    public static IfrPlanResult PlanFrom(IfrNavData data, double lat, double lon, string arrival, IfrPlanOptions? options = null)
+    {
+        var arr = data.Find(arrival);
+        if (arr is null) return Fail(Loc.F("IfrRouter_Terrain_d_arrivee_inconnu", arrival));
+        var join = new IfrFix(JoinIdent, lat, lon);
+        return WithoutJoin(PlanBetween(data, join, arr, options ?? new IfrPlanOptions()), join, atStart: true);
+    }
+
+    /// <summary>Partie IFR d'un vol terminé à vue : du terrain de départ au point de bascule, qui n'est pas dans la route rendue.</summary>
+    public static IfrPlanResult PlanTo(IfrNavData data, string departure, double lat, double lon, IfrPlanOptions? options = null)
+    {
+        var dep = data.Find(departure);
+        if (dep is null) return Fail(Loc.F("IfrRouter_Terrain_de_depart_inconnu", departure));
+        var join = new IfrFix(JoinIdent, lat, lon);
+        return WithoutJoin(PlanBetween(data, dep, join, options ?? new IfrPlanOptions()), join, atStart: false);
+    }
+
+    /// <summary>Retire le point fictif, puis le point qui le double (bascule posée sur un point de la procédure).</summary>
+    private static IfrPlanResult WithoutJoin(IfrPlanResult result, IfrFix join, bool atStart)
+    {
+        if (result.Route is not { } route) return result;
+        var points = route.Points.Where(p => p.Ident != JoinIdent).ToList();
+        if (points.Count > 1)
+        {
+            int next = atStart ? 0 : points.Count - 1;
+            if (NavMath.DistanceNm(join.Lat, join.Lon, points[next].Lat, points[next].Lon) < 0.5) points.RemoveAt(next);
+        }
+        string description = string.Join(' ', route.Description.Split(' ').Where(t => t != JoinIdent));
+        return new IfrPlanResult(route with { Points = points, Description = description }, null);
+    }
+
+    private static IfrPlanResult PlanBetween(IfrNavData data, IfrFix dep, IfrFix arr, IfrPlanOptions options)
+    {
+        string departure = dep.Ident, arrival = arr.Ident;
 
         var starts = Anchors(data, dep, ProcedureKind.Sid, options.Sid, options.NoSid, options.DepartureRunway, options.DirectRadiusNm, options.FlightLevel, FreeAt(options), out var startError);
         if (startError is not null) return Fail(startError);
@@ -102,6 +145,9 @@ public static class IfrRouter
         if (endError is not null) return Fail(endError);
         if (starts.Count == 0) return Fail(Loc.F("IfrRouter_Aucun_point_du_reseau_IFR", options.DirectRadiusNm, departure));
         if (ends.Count == 0) return Fail(Loc.F("IfrRouter_Aucun_point_du_reseau_IFR", options.DirectRadiusNm, arrival));
+
+        // Un point de bascule proche d'une procédure la rejoint en direct, comme le ferait le contrôle.
+        if (DirectJoin(data, dep, arr, starts, ends) is { } direct) return new IfrPlanResult(direct, null);
 
         var (dist, prev, root) = Dijkstra(data, starts, ends, arr, options);
 
@@ -144,6 +190,30 @@ public static class IfrRouter
         }
 
         return new IfrPlanResult(Assemble(data, dep, arr, bestStart!, bestEnd!, path), null);
+    }
+
+    private static IfrRoute? DirectJoin(IfrNavData data, IfrFix dep, IfrFix arr, List<Anchor> starts, List<Anchor> ends)
+    {
+        bool fromJoin = dep.Ident == JoinIdent;
+        if (!fromJoin && arr.Ident != JoinIdent) return null;
+        var join = fromJoin ? dep : arr;
+        var best = (fromJoin ? ends : starts)
+            .Select(a => (Anchor: a, D: NavMath.DistanceNm(join.Lat, join.Lon, data.Fixes[a.Node].Lat, data.Fixes[a.Node].Lon)))
+            .Where(x => x.D <= JoinDirectNm)
+            .OrderBy(x => x.D + x.Anchor.Cost)
+            .Select(x => x.Anchor)
+            .FirstOrDefault();
+        if (best is null) return null;
+
+        var direct = Point(join, IfrLegSource.Direct);
+        var points = new List<IfrRoutePoint>();
+        if (fromJoin) { points.Add(direct); points.AddRange(best.Points); }
+        else { points.AddRange(best.Points); points.Add(direct); }
+        var node = FixKey.Display(best.Node);
+        string description = fromJoin
+            ? string.Join(' ', new[] { "DCT", node, best.Procedure, FixKey.Display(arr.Ident) }.Where(t => t is not null))
+            : string.Join(' ', new[] { FixKey.Display(dep.Ident), best.Procedure, node, "DCT" }.Where(t => t is not null));
+        return new IfrRoute(points, Length(points), fromJoin ? null : best.Procedure, fromJoin ? best.Procedure : null, description);
     }
 
     /// <summary>Vrai quand le niveau demandé est dans l'espace en route libre.</summary>

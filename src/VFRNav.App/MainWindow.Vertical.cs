@@ -19,6 +19,14 @@ public partial class MainWindow
     {
         if (_route.Count < 2 || AircraftFor(FlightMode.Ifr) is not { } aircraft) return null;
         var route = _route.ToList();
+        // Vol mixte : seule la partie IFR compte ; au point de bascule on est à l'altitude de la partie à vue.
+        if (FlightRules.IfrPart(route) is { } part)
+        {
+            var join = route[part.From == 0 ? part.To : part.From];
+            var end = new Waypoint { Name = join.Name, Lat = join.Lat, Lon = join.Lon, ElevationFt = join.AltitudeFt ?? Parse(VfrAltBox, 2500) };
+            route = route.GetRange(part.From, part.To - part.From + 1);
+            route[part.From == 0 ? ^1 : 0] = end;
+        }
         double distance = NavMath.ComputeLog(route, ReadParams()).TotalDistanceNm;
         var plan = VerticalPlanner.Compute(distance, route[0].ElevationFt, route[^1].ElevationFt, RequestedIfrCruiseFt(aircraft), aircraft, MagneticTrack(route[0], route[^1]))
             .WithTopOfDescentBefore(ConstrainedPoints(route));
@@ -29,9 +37,11 @@ public partial class MainWindow
     private IReadOnlyList<string> VerticalLines()
     {
         if (CurrentVerticalPlan() is not { } v) return [];
-        var route = _route;
+        int from = FlightRules.IfrPart(_route)?.From ?? 0, to = FlightRules.IfrPart(_route)?.To ?? _route.Count - 1;
+        var route = _route.Skip(from).Take(to - from + 1).ToList();
         var lines = VerticalPlanner.Lines(v.Plan, route[0].Icao ?? route[0].Name, route[^1].Icao ?? route[^1].Name, v.Aircraft.Name).ToList();
-        if (VerticalPlanner.TakeoffSpeedsLine(v.Aircraft) is { } speeds) lines.Insert(0, speeds);
+        if (from == 0 && VerticalPlanner.TakeoffSpeedsLine(v.Aircraft) is { } speeds) lines.Insert(0, speeds);
+        if (RulesSummary() is { } rules) lines.Insert(0, rules);
         return lines;
     }
 

@@ -29,6 +29,7 @@ public partial class MainWindow
     private void OnRouteChanged(object? sender, NotifyCollectionChangedEventArgs e)
     {
         SyncEndBoxes();
+        if (_aircraftReady && Mixed != _mixedShown) UpdateModeUi();
         RefreshRoute();
         if (FNearRoute.IsChecked == true || e.Action != NotifyCollectionChangedAction.Move) ApplyAirportFilter();
         // Un point qu'on vient d'ajouter devient le point suivi : ses infos s'affichent aussitôt.

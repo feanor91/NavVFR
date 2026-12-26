@@ -30,7 +30,7 @@ public sealed class AircraftWindow : Window
     private readonly CheckBox _vfr = new() { Content = "VFR" };
     private readonly CheckBox _ifr = new() { Content = "IFR" };
     private readonly CheckBox _military = new() { Content = Loc.Get("AircraftWindow_Militaire"), Margin = new Thickness(0, 4, 0, 0) };
-    private readonly TextBox _cruise = new(), _max = new(), _burn = new(), _fuel = new(), _ceiling = new(), _cruiseAlt = new(), _climb = new(), _descent = new(), _reserve = new(), _v1 = new(), _vr = new(), _v2 = new();
+    private readonly TextBox _cruise = new(), _max = new(), _burn = new(), _fuel = new(), _ceiling = new(), _cruiseAlt = new(), _climb = new(), _descent = new(), _reserve = new(), _v1 = new(), _vr = new(), _v2 = new(), _tankSizes = new(), _maxTanks = new();
     private readonly TextBox _notes = new() { AcceptsReturn = true, TextWrapping = TextWrapping.Wrap, Height = 120, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
     private readonly TextBlock _derived = new() { Foreground = Grey, Margin = new Thickness(0, 6, 0, 0), TextWrapping = TextWrapping.Wrap };
     private readonly TextBlock _error = new() { Foreground = Red, TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 6, 0, 0) };
@@ -104,6 +104,8 @@ public sealed class AircraftWindow : Window
         form.Children.Add(grid);
 
         form.Children.Add(_military);
+        form.Children.Add(Field(Loc.Get("AircraftWindow_Bidons_volumes"), _tankSizes, Loc.Get("AircraftWindow_Bidons_tooltip")));
+        form.Children.Add(Field(Loc.Get("AircraftWindow_Bidons_nombre"), _maxTanks));
         form.Children.Add(Field(Loc.Get("AircraftWindow_Notes_et_sources"), _notes));
         form.Children.Add(_derived);
         form.Children.Add(_error);
@@ -185,6 +187,8 @@ public sealed class AircraftWindow : Window
         _vfr.IsChecked = a.Vfr;
         _ifr.IsChecked = a.Ifr;
         _military.IsChecked = a.Military;
+        _tankSizes.Text = string.Join(" ", a.TankSizesL.Select(Num));
+        _maxTanks.Text = a.MaxTanks > 0 ? a.MaxTanks.ToString() : "";
         _cruise.Text = Num(a.CruiseKt);
         _max.Text = Num(a.MaxKt);
         _burn.Text = Num(a.BurnLph);
@@ -220,6 +224,17 @@ public sealed class AircraftWindow : Window
         a.Vfr = _vfr.IsChecked == true;
         a.Ifr = _ifr.IsChecked == true;
         a.Military = _military.IsChecked == true;
+        // Volumes séparés par un espace ou un point-virgule : la virgule peut être un séparateur décimal.
+        a.TankSizesL = [];
+        foreach (var text in _tankSizes.Text.Split([' ', ';'], StringSplitOptions.RemoveEmptyEntries))
+            if (TryNum(text, out double liters)) a.TankSizesL.Add(liters);
+            else problems.Add(Loc.Get("AircraftWindow_Bidons_volumes"));
+        a.MaxTanks = 0;
+        if (_maxTanks.Text.Trim().Length > 0)
+        {
+            if (int.TryParse(_maxTanks.Text.Trim(), out int max)) a.MaxTanks = max;
+            else problems.Add(Loc.Get("AircraftWindow_Bidons_nombre"));
+        }
         a.CruiseKt = Parse(_cruise, Loc.Get("AircraftWindow_vitesse_de_croisiere"), problems);
         a.MaxKt = Parse(_max, Loc.Get("Aircraft_Label_max"), problems);
         a.BurnLph = Parse(_burn, Loc.Get("Aircraft_Label_burn"), problems);

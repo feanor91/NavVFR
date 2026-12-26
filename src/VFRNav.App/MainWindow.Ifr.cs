@@ -33,6 +33,9 @@ public partial class MainWindow
             await ApplyWorldNetworkAsync();
             ShowIfrDataLabel();
         }
+        // La route enregistrée est rechargée avant qu'on écoute ses changements : Départ et Arrivée la reprennent ici.
+        SyncEndBoxes();
+        UpdateModeUi();
         RefreshIfrChoices();
     }
 
@@ -181,6 +184,7 @@ public partial class MainWindow
     /// <summary>Vrai en IFR quand la route n'est pas encore celle des terrains saisis : vide, à un seul point, en ligne droite, ou d'un autre couple.</summary>
     private bool NeedsIfrRoute()
     {
+        if (Mixed) return NeedsMixedIfrRoute();
         // En vol militaire, la route entre les deux terrains passe par le RTBA, pas par les voies aériennes.
         if (_mode != FlightMode.Ifr || _military) return false;
         if (AirportByCode(ResolveIfrCode(IfrDepBox.Text)) is null && _ifrData.Find(ResolveIfrCode(IfrDepBox.Text)) is null) return false;
@@ -195,7 +199,7 @@ public partial class MainWindow
     /// <summary>Calcule la route IFR entre les terrains saisis et la met dans la route. Faux si rien n'a changé (erreur, refus).</summary>
     private async Task<bool> ComputeIfrRouteAsync()
     {
-        SetMode(FlightMode.Ifr);
+        if (!Mixed) SetMode(FlightMode.Ifr);
         string dep = ResolveIfrCode(IfrDepBox.Text), arr = ResolveIfrCode(IfrArrBox.Text);
         int? fl = null;
         if (IfrFlBox.Text.Trim().Length > 0)
@@ -218,6 +222,7 @@ public partial class MainWindow
             ArrivalRunway = Chosen(IfrArrRunwayBox),
             FlightLevel = fl,
         };
+        if (Mixed) return await ComputeMixedIfrRouteAsync(options, fl);
         IfrPlanResult result;
         using (BeginBusy(Loc.Get("Busy_Calcul_de_la_route_IFR")))
         {
@@ -275,6 +280,37 @@ public partial class MainWindow
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
             return false;
 
+        var waypoints = ToRouteWaypoints(ifr, ilsFinal);
+
+        if (vertical is not null)
+        {
+            DropUnreachableAltitudes(waypoints, vertical.CruiseFt);
+            InsertVerticalPoints(waypoints, vertical);
+        }
+
+        _route.Clear();
+        foreach (var w in waypoints) _route.Add(w);
+        FitRoute();
+
+        IfrStatus.Foreground = System.Windows.Media.Brushes.LightGreen;
+        string runways = new[] { Chosen(IfrDepRunwayBox) is { } d ? Loc.F("Ifr_Piste_depart", d) : null, Chosen(IfrArrRunwayBox) is { } a ? Loc.F("Ifr_Piste_arrivee", a) : null }
+            .Where(t => t is not null).Aggregate("", (acc, t) => acc.Length == 0 ? t! : acc + ", " + t);
+        IfrStatus.Text = Loc.F("Ifr_Route_summary", ifr.Description, ifr.DistanceNm, ifr.Points.Count) + (runways.Length > 0 ? Loc.F("Ifr_Runways_line", runways) : "")
+            + (ilsFinal is not null && ilsNote is null ? "\n" + ilsFinal.Summary : "") + (ilsNote is not null ? "\n" + ilsNote : "");
+        RefreshVerticalInfo();
+        return true;
+    }
+
+    /// <summary>Une contrainte de procédure au-dessus de la croisière (STAR d'avion de ligne volée en avion léger) ne fait pas monter l'appareil.</summary>
+    private static void DropUnreachableAltitudes(IEnumerable<Waypoint> points, double cruiseFt)
+    {
+        foreach (var w in points)
+            if (!w.IsAirport && w.AltitudeFt > cruiseFt) w.AltitudeFt = null;
+    }
+
+    /// <summary>Points d'une route IFR calculée, complétés par le catalogue des terrains et les notes de la finale ILS.</summary>
+    private List<Waypoint> ToRouteWaypoints(IfrRoute ifr, IlsFinal? ilsFinal)
+    {
         var waypoints = ifr.ToWaypoints().ToList();
         // Les terrains du catalogue ont leur altitude et leur nom complet ; les points des procédures restent tels quels.
         for (int i = 0; i < waypoints.Count; i++)
@@ -291,19 +327,6 @@ public partial class MainWindow
                 : Loc.F("Ifr_Finale_ILS_ft_sur_la", ilsFinal.Ils.Runway, ifr.Points[i].MinAltFt);
             firstIls = false;
         }
-
-        if (vertical is not null) InsertVerticalPoints(waypoints, vertical);
-
-        _route.Clear();
-        foreach (var w in waypoints) _route.Add(w);
-        FitRoute();
-
-        IfrStatus.Foreground = System.Windows.Media.Brushes.LightGreen;
-        string runways = new[] { Chosen(IfrDepRunwayBox) is { } d ? Loc.F("Ifr_Piste_depart", d) : null, Chosen(IfrArrRunwayBox) is { } a ? Loc.F("Ifr_Piste_arrivee", a) : null }
-            .Where(t => t is not null).Aggregate("", (acc, t) => acc.Length == 0 ? t! : acc + ", " + t);
-        IfrStatus.Text = Loc.F("Ifr_Route_summary", ifr.Description, ifr.DistanceNm, ifr.Points.Count) + (runways.Length > 0 ? Loc.F("Ifr_Runways_line", runways) : "")
-            + (ilsFinal is not null && ilsNote is null ? "\n" + ilsFinal.Summary : "") + (ilsNote is not null ? "\n" + ilsNote : "");
-        RefreshVerticalInfo();
-        return true;
+        return waypoints;
     }
 }
