@@ -174,6 +174,27 @@ public partial class MainWindow
 
     private async void IfrCompute_Click(object sender, RoutedEventArgs e)
     {
+        // La feuille de route (aperçu, impression, PDF) s'ouvre ensuite, comme avec le bouton « Calculer le plan de vol ».
+        if (await ComputeIfrRouteAsync() && IfrOpenSheetCheck.IsChecked == true) CalculatePlan_Click(this, new RoutedEventArgs());
+    }
+
+    /// <summary>Vrai en IFR quand la route n'est pas encore celle des terrains saisis : vide, à un seul point, en ligne droite, ou d'un autre couple.</summary>
+    private bool NeedsIfrRoute()
+    {
+        // En vol militaire, la route entre les deux terrains passe par le RTBA, pas par les voies aériennes.
+        if (_mode != FlightMode.Ifr || _military) return false;
+        if (AirportByCode(ResolveIfrCode(IfrDepBox.Text)) is null && _ifrData.Find(ResolveIfrCode(IfrDepBox.Text)) is null) return false;
+        if (AirportByCode(ResolveIfrCode(IfrArrBox.Text)) is null && _ifrData.Find(ResolveIfrCode(IfrArrBox.Text)) is null) return false;
+        if (_route.Count < 2 || (_route.Count == 2 && _route.All(w => w.IsAirport))) return true;
+        return !IsEnd(_route[0], IfrDepBox.Text) || !IsEnd(_route[^1], IfrArrBox.Text);
+
+        bool IsEnd(Waypoint w, string typed) =>
+            w.Icao is { } icao && string.Equals(ResolveIfrCode(icao), ResolveIfrCode(typed), StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Calcule la route IFR entre les terrains saisis et la met dans la route. Faux si rien n'a changé (erreur, refus).</summary>
+    private async Task<bool> ComputeIfrRouteAsync()
+    {
         SetMode(FlightMode.Ifr);
         string dep = ResolveIfrCode(IfrDepBox.Text), arr = ResolveIfrCode(IfrArrBox.Text);
         int? fl = null;
@@ -182,7 +203,7 @@ public partial class MainWindow
             if (!int.TryParse(IfrFlBox.Text.Trim(), out int value) || value is < 0 or > 600)
             {
                 IfrStatus.Text = Loc.Get("Ifr_Niveau_de_vol_invalide_ex");
-                return;
+                return false;
             }
             fl = value;
         }
@@ -210,7 +231,7 @@ public partial class MainWindow
         {
             IfrStatus.Foreground = System.Windows.Media.Brushes.Gold;
             IfrStatus.Text = result.Error + MissingDataHint(dep, arr);
-            return;
+            return false;
         }
 
         // Altitude atteignable : sur une route courte, la montée et la descente ne laissent pas le temps d'atteindre le niveau demandé.
@@ -248,9 +269,11 @@ public partial class MainWindow
             (ifr, ilsFinal, ilsNote) = IlsPlanner.Apply(ifr, _ils, Chosen(IfrArrRunwayBox), field);
         }
 
-        if (_route.Count > 0 && MessageBox.Show(this, Loc.Get("Ifr_Remplacer_la_route_actuelle_par"), Loc.Get("Ifr_Route_IFR"),
+        // Une ligne droite entre deux terrains (ou un point isolé) se remplace sans question : il n'y a rien à perdre.
+        bool worthKeeping = _route.Count > 2 || (_route.Count == 2 && !_route.All(w => w.IsAirport));
+        if (worthKeeping && MessageBox.Show(this, Loc.Get("Ifr_Remplacer_la_route_actuelle_par"), Loc.Get("Ifr_Route_IFR"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-            return;
+            return false;
 
         var waypoints = ifr.ToWaypoints().ToList();
         // Les terrains du catalogue ont leur altitude et leur nom complet ; les points des procédures restent tels quels.
@@ -281,8 +304,6 @@ public partial class MainWindow
         IfrStatus.Text = Loc.F("Ifr_Route_summary", ifr.Description, ifr.DistanceNm, ifr.Points.Count) + (runways.Length > 0 ? Loc.F("Ifr_Runways_line", runways) : "")
             + (ilsFinal is not null && ilsNote is null ? "\n" + ilsFinal.Summary : "") + (ilsNote is not null ? "\n" + ilsNote : "");
         RefreshVerticalInfo();
-
-        // La feuille de route (aperçu, impression, PDF) s'ouvre ensuite, comme avec le bouton « Calculer le plan de vol ».
-        if (IfrOpenSheetCheck.IsChecked == true) CalculatePlan_Click(this, new RoutedEventArgs());
+        return true;
     }
 }

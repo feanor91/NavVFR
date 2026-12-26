@@ -100,7 +100,17 @@ public sealed class TerrainService(HttpClient http)
         var inv = CultureInfo.InvariantCulture;
         string lats = string.Join(',', batch.Select(p => p.Lat.ToString("0.0000", inv)));
         string lons = string.Join(',', batch.Select(p => p.Lon.ToString("0.0000", inv)));
-        string json = await http.GetStringAsync($"https://api.open-meteo.com/v1/elevation?latitude={lats}&longitude={lons}", ct);
+        string url = $"https://api.open-meteo.com/v1/elevation?latitude={lats}&longitude={lons}";
+        string json;
+        for (int attempt = 1; ; attempt++)
+        {
+            try { json = await http.GetStringAsync(url, ct); break; }
+            // Service gratuit limité en débit : une longue route peut l'atteindre, on attend puis on reprend.
+            catch (HttpRequestException ex) when (ex.StatusCode == System.Net.HttpStatusCode.TooManyRequests && attempt <= 2)
+            {
+                await Task.Delay(TimeSpan.FromSeconds(20 * attempt), ct);
+            }
+        }
         using var doc = JsonDocument.Parse(json);
         var values = doc.RootElement.GetProperty("elevation").EnumerateArray().Select(e => e.ValueKind == JsonValueKind.Number ? e.GetDouble() : 0).ToArray();
         if (values.Length != batch.Count) throw new InvalidOperationException(Loc.F("TerrainService_Open_Meteo_a_renvoye_altitudes", values.Length, batch.Count));

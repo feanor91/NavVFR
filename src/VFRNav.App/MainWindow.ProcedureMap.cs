@@ -52,14 +52,14 @@ public partial class MainWindow
     /// <summary>
     /// Redessine les SID du terrain de départ et les STAR du terrain d'arrivée : celles de la piste choisie, ou toutes si « Auto ».
     /// Une procédure choisie dans la liste est tracée en gras, les autres en pâle. Rien n'est dessiné quand la case est décochée
-    /// ou que le panneau IFR est replié.
+    /// ou qu'on n'est pas en IFR.
     /// </summary>
     private void RefreshProcedureMap(bool fit = false)
     {
         if (!IsLoaded) return;
         var features = new List<IFeature>();
         _chosenPoints.Clear();
-        if (IfrProcedureMapCheck.IsChecked == true && _mode == FlightMode.Ifr && IfrPanel.IsExpanded)
+        if (IfrProcedureMapCheck.IsChecked == true && _mode == FlightMode.Ifr)
         {
             Draw(features, ResolveIfrCode(IfrDepBox.Text), ProcedureKind.Sid, Chosen(IfrDepRunwayBox), _hoverSid ?? Chosen(IfrSidBox));
             Draw(features, ResolveIfrCode(IfrArrBox.Text), ProcedureKind.Star, Chosen(IfrArrRunwayBox), _hoverStar ?? Chosen(IfrStarBox));

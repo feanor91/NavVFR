@@ -18,9 +18,20 @@ public partial class MainWindow
 
     private async void CalculatePlan_Click(object sender, RoutedEventArgs e)
     {
-        if (_route.Count < 2) { PlanStatus.Text = Loc.Get("Plan_Il_faut_au_moins_deux"); return; }
-
         PlanButton.IsEnabled = false;
+        // En IFR, le plan part de la route calculée : on la calcule d'abord si ce n'est pas fait.
+        if (NeedsIfrRoute() && !await ComputeIfrRouteAsync())
+        {
+            PlanStatus.Text = IfrStatus.Text;
+            PlanButton.IsEnabled = true;
+            return;
+        }
+        if (_route.Count < 2)
+        {
+            PlanStatus.Text = Loc.Get("Plan_Il_faut_au_moins_deux");
+            PlanButton.IsEnabled = true;
+            return;
+        }
         using var cts = new CancellationTokenSource();
         using var busy = BeginBusy(Loc.Get("Busy_Calcul_du_plan"), () => cts.Cancel());
         PlanStatus.Text = Loc.Get("Plan_Calcul_du_plan_de_vol");
@@ -153,7 +164,7 @@ public partial class MainWindow
         string note = Loc.F(VFRNav.Core.Localization.Loc.FormatCulture, "LowLevel_Resume", networkNm, outsideNm);
         try
         {
-            var terrain = await (_terrainService ??= new TerrainService(_http)).ProfileAsync(built, 0.5, ct);
+            var terrain = await (_terrainService ??= new TerrainService(_http)).ProfileAsync(built, 1, ct);
             for (int i = 0; i < built.Count; i++)
             {
                 if (!LowLevelRouter.IsGenerated(built[i])) continue;
@@ -166,7 +177,7 @@ public partial class MainWindow
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException)
         {
-            note += " " + Loc.Get("LowLevel_Sans_relief");
+            note += " " + Loc.Get("LowLevel_Sans_relief") + " (" + ex.Message + ")";
         }
         ct.ThrowIfCancellationRequested();
 

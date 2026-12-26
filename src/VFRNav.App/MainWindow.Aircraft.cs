@@ -116,8 +116,15 @@ public partial class MainWindow
     {
         SetMode(ReferenceEquals(sender, IfrCheck) ? FlightMode.Ifr : FlightMode.Vfr);
         UpdateModeUi();   // recocher la case si on a cliqué sur celle qui était déjà active
-        // Départ et arrivée saisis avant qu'une route existe (en IFR) : en VFR ils la forment.
-        if (_mode == FlightMode.Vfr && _route.Count == 0) { ApplyTypedEnd(IfrDepBox); ApplyTypedEnd(IfrArrBox); }
+        FormRouteFromEnds();
+    }
+
+    /// <summary>Départ et arrivée déjà saisis mais route vide : ils la forment.</summary>
+    private void FormRouteFromEnds()
+    {
+        if (_route.Count > 0) return;
+        ApplyTypedEnd(IfrDepBox);
+        ApplyTypedEnd(IfrArrBox);
     }
 
     private void Military_Click(object sender, RoutedEventArgs e) => SetMilitaryMode(MilitaryCheck.IsChecked == true);
@@ -159,14 +166,15 @@ public partial class MainWindow
         if (!_aircraftReady || _loadingParams) return;
         if (ActiveAircraft is { } a)
         {
-            // Un appareil limité à un type de navigation fait passer sur celui-ci.
-            if (!a.Supports(_mode)) _mode = a.Vfr ? FlightMode.Vfr : FlightMode.Ifr;
+            // Choisir un appareil coche VFR s'il peut voler à vue, IFR sinon.
+            _mode = a.Vfr ? FlightMode.Vfr : FlightMode.Ifr;
             // Un nouvel appareil ramène l'altitude de croisière à sa valeur habituelle.
             VfrAltBox.Text = Fmt(a.CruiseAltFt);
             IfrFlBox.Text = IfrDefaultFl(a);
             SetMilitaryMode(a.Military);
         }
         AfterAircraftChange();
+        FormRouteFromEnds();
     }
 
     /// <summary>Un appareil militaire affiche le RTBA et active l'itinéraire très basse altitude ; un civil les retire.</summary>

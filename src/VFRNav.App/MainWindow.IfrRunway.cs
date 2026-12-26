@@ -44,16 +44,19 @@ public partial class MainWindow
         if (ReferenceEquals(sender, IfrDepBox)) { _depRunwayPinned = false; _depAdvice = null; }
         else if (ReferenceEquals(sender, IfrArrBox)) { _arrRunwayPinned = false; _arrAdvice = null; }
         ApplyTypedEnd(sender);
+        // En IFR, les pistes et les SID / STAR du terrain choisi doivent se voir aussitôt.
+        if (_mode == FlightMode.Ifr && sender is TextBox typed && AirportByCode(ResolveIfrCode(typed.Text)) is not null) IfrPanel.IsExpanded = true;
         RefreshIfrChoices();
     }
 
     private bool _syncingEnds;
 
-    /// <summary>En VFR, un code de terrain complet saisi en Départ ou Arrivée devient le premier ou le dernier point de la route.
-    /// En IFR, la route vient du calcul : on ne la modifie pas pendant la saisie.</summary>
+    /// <summary>Un code de terrain complet saisi en Départ ou Arrivée devient le premier ou le dernier point de la route.
+    /// En IFR, une route calculée n'est pas modifiée pendant la saisie : seul le trait direct entre les deux terrains l'est.</summary>
     private void ApplyTypedEnd(object sender)
     {
-        if (_syncingEnds || _loadingParams || _mode != FlightMode.Vfr || sender is not TextBox box) return;
+        if (_syncingEnds || _loadingParams || sender is not TextBox box) return;
+        if (_mode == FlightMode.Ifr && !(_route.Count <= 2 && _route.All(w => w.IsAirport))) return;
         if (box.Text.Trim().Length < 4 || AirportByCode(box.Text.Trim()) is not { } airport) return;
         _syncingEnds = true;
         try
