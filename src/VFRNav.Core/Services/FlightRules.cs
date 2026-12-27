@@ -2,53 +2,68 @@ using VFRNav.Core.Models;
 
 namespace VFRNav.Core.Services;
 
+/// <summary>Suite de tronçons volés sous les mêmes règles : du point <see cref="From"/> au point <see cref="To"/>.</summary>
+public sealed record RulesSegment(int From, int To, bool Ifr);
+
 /// <summary>
-/// Vol mixte : un point de la route (ni le premier, ni le dernier) porte le passage en IFR ou en VFR (<see cref="Waypoint.Rules"/>).
-/// Avant ce point, l'autre règle s'applique.
+/// Vol mixte : des points de la route portent le passage en IFR ou en VFR (<see cref="Waypoint.Rules"/>), le départ compris.
+/// Un tronçon suit la dernière bascule rencontrée ; avant la première, c'est la règle opposée qui s'applique.
 /// </summary>
 public static class FlightRules
 {
     public const string Ifr = "IFR";
     public const string Vfr = "VFR";
 
-    /// <summary>Rang du point de bascule, ou -1.</summary>
-    public static int SwitchIndex(IReadOnlyList<Waypoint> route)
+    /// <summary>Règle du tronçon qui va du point <paramref name="leg"/> au suivant ; null quand la route ne porte aucune bascule.</summary>
+    public static string? RulesOfLeg(IReadOnlyList<Waypoint> route, int leg)
     {
-        for (int i = 1; i < route.Count - 1; i++)
-            if (route[i].Rules is Ifr or Vfr) return i;
-        return -1;
+        for (int i = Math.Min(leg, route.Count - 2); i >= 0; i--)
+            if (route[i].Rules is Ifr or Vfr) return route[i].Rules;
+        for (int i = leg + 1; i < route.Count - 1; i++)
+            if (route[i].Rules is Ifr or Vfr) return route[i].Rules == Ifr ? Vfr : Ifr;
+        return null;
     }
 
-    /// <summary>Premier et dernier points de la partie IFR d'un vol mixte (point de bascule compris), ou null.</summary>
-    public static (int From, int To)? IfrPart(IReadOnlyList<Waypoint> route)
+    public static bool IsIfrLeg(IReadOnlyList<Waypoint> route, int leg) => RulesOfLeg(route, leg) == Ifr;
+
+    /// <summary>La route découpée par règle de vol ; vide quand elle ne porte aucune bascule.</summary>
+    public static IReadOnlyList<RulesSegment> Segments(IReadOnlyList<Waypoint> route)
     {
-        int k = SwitchIndex(route);
-        if (k < 0) return null;
-        return route[k].Rules == Ifr ? (k, route.Count - 1) : (0, k);
+        var segments = new List<RulesSegment>();
+        for (int leg = 0; leg + 1 < route.Count; leg++)
+        {
+            if (RulesOfLeg(route, leg) is not { } rules) return [];
+            bool ifr = rules == Ifr;
+            if (segments.Count > 0 && segments[^1].Ifr == ifr) segments[^1] = segments[^1] with { To = leg + 1 };
+            else segments.Add(new RulesSegment(leg, leg + 1, ifr));
+        }
+        return segments;
     }
 
-    /// <summary>Vrai si le tronçon qui va du point <paramref name="leg"/> au suivant se vole aux instruments dans un vol mixte.</summary>
-    public static bool IsIfrLeg(IReadOnlyList<Waypoint> route, int leg) =>
-        IfrPart(route) is { } part && leg >= part.From && leg < part.To;
+    /// <summary>Vrai quand le vol comporte à la fois de l'IFR et du VFR.</summary>
+    public static bool IsMixed(IReadOnlyList<Waypoint> route) => Segments(route).Count > 1;
 
     public static void Clear(IEnumerable<Waypoint> route)
     {
         foreach (var w in route) w.Rules = null;
     }
 
-    /// <summary>Pose la bascule sur ce point (il n'y en a qu'une). Faux si le point est une extrémité de la route.</summary>
+    /// <summary>Pose une bascule sur ce point. Faux sur le point d'arrivée, après lequel il n'y a plus rien.</summary>
     public static bool Set(IReadOnlyList<Waypoint> route, int index, string rules)
     {
-        if (index <= 0 || index >= route.Count - 1) return false;
-        Clear(route);
+        if (index < 0 || index >= route.Count - 1) return false;
         route[index].Rules = rules;
         return true;
     }
 
-    /// <summary>Route parcourue dans l'autre sens : « IFR à partir d'ici » devient « VFR à partir d'ici », et inversement.</summary>
-    public static void Invert(IEnumerable<Waypoint> route)
+    /// <summary>La même route dans l'autre sens : chaque tronçon garde sa règle, les bascules changent de point.</summary>
+    public static List<Waypoint> Reverse(IReadOnlyList<Waypoint> route)
     {
-        foreach (var w in route)
-            w.Rules = w.Rules switch { Ifr => Vfr, Vfr => Ifr, _ => null };
+        var legs = Enumerable.Range(0, Math.Max(0, route.Count - 1)).Select(i => RulesOfLeg(route, i)).Reverse().ToList();
+        var reversed = route.Reverse().ToList();
+        Clear(reversed);
+        for (int i = 0; i < legs.Count; i++)
+            if (i == 0 || legs[i] != legs[i - 1]) reversed[i].Rules = legs[i];
+        return reversed;
     }
 }

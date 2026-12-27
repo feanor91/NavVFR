@@ -138,10 +138,12 @@ public static class IfrRouter
     private static IfrPlanResult PlanBetween(IfrNavData data, IfrFix dep, IfrFix arr, IfrPlanOptions options)
     {
         string departure = dep.Ident, arrival = arr.Ident;
+        // Un point de bascule n'a ni SID, ni STAR, ni piste : les choix faits pour un terrain ne le concernent pas.
+        bool fromJoin = dep.Ident == JoinIdent, toJoin = arr.Ident == JoinIdent;
 
-        var starts = Anchors(data, dep, ProcedureKind.Sid, options.Sid, options.NoSid, options.DepartureRunway, options.DirectRadiusNm, options.FlightLevel, FreeAt(options), out var startError);
+        var starts = Anchors(data, dep, ProcedureKind.Sid, fromJoin ? null : options.Sid, !fromJoin && options.NoSid, options.DepartureRunway, options.DirectRadiusNm, options.FlightLevel, FreeAt(options), out var startError);
         if (startError is not null) return Fail(startError);
-        var ends = Anchors(data, arr, ProcedureKind.Star, options.Star, options.NoStar, options.ArrivalRunway, options.DirectRadiusNm, options.FlightLevel, FreeAt(options), out var endError);
+        var ends = Anchors(data, arr, ProcedureKind.Star, toJoin ? null : options.Star, !toJoin && options.NoStar, options.ArrivalRunway, options.DirectRadiusNm, options.FlightLevel, FreeAt(options), out var endError);
         if (endError is not null) return Fail(endError);
         if (starts.Count == 0) return Fail(Loc.F("IfrRouter_Aucun_point_du_reseau_IFR", options.DirectRadiusNm, departure));
         if (ends.Count == 0) return Fail(Loc.F("IfrRouter_Aucun_point_du_reseau_IFR", options.DirectRadiusNm, arrival));

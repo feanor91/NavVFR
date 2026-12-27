@@ -11,11 +11,11 @@ using VFRNav.Core.Services;
 
 namespace VFRNav.App;
 
-// ---------- Vol mixte : passage de VFR en IFR (ou l'inverse) à un point de la route ----------
+// ---------- Vol mixte : passages entre VFR et IFR à des points de la route ----------
 public partial class MainWindow
 {
-    /// <summary>Vrai quand un point de la route porte un changement de règles de vol.</summary>
-    private bool Mixed => FlightRules.SwitchIndex(_route) >= 0;
+    /// <summary>Vrai quand le vol comporte à la fois de l'IFR et du VFR.</summary>
+    private bool Mixed => FlightRules.IsMixed(_route);
 
     /// <summary>État du vol mixte actuellement montré par les cases et les panneaux.</summary>
     private bool _mixedShown;
@@ -71,14 +71,16 @@ public partial class MainWindow
             if (click is { } c)
                 Add(Loc.F("Rules_Passer_ici", r), _route.Count >= 2, () => InsertSwitch(NearestLeg(c.Screen) + 1, c.Lat, c.Lon, r));
             else
-                Add(Loc.F("Rules_A_partir_du_point", r), index > 0 && index < _route.Count - 1, () => SetSwitch(index, r));
+                Add(Loc.F("Rules_A_partir_du_point", r), index >= 0 && index < _route.Count - 1, () => SetSwitch(index, r));
         }
 
         if (click is null && StarEntry() is { } entry)
             Add(Loc.F("Rules_Entree_de_STAR", entry.Star, FixKey.Display(entry.Fix.Ident)), _route.Count >= 2, () => SwitchAtStarEntry(entry.Fix));
 
         menu.Items.Add(new Separator());
-        Add(Loc.Get("Rules_Supprimer"), Mixed, RemoveSwitch);
+        if (click is null)
+            Add(Loc.Get("Rules_Supprimer_point"), index >= 0 && index < _route.Count && _route[index].Rules is not null, () => { _route[index].Rules = null; AfterRulesChange(); });
+        Add(Loc.Get("Rules_Supprimer"), _route.Any(w => w.Rules is not null), RemoveSwitches);
         menu.IsOpen = true;
     }
 
@@ -101,20 +103,20 @@ public partial class MainWindow
 
     private void InsertSwitch(int index, double lat, double lon, string rules)
     {
-        var point = new Waypoint { Name = rules == FlightRules.Ifr ? "VFR-IFR" : "IFR-VFR", Lat = Math.Round(lat, 5), Lon = Math.Round(lon, 5) };
-        FlightRules.Clear(_route);
-        point.Rules = rules;
-        _route.Insert(index, point);
-        AfterRulesChange();
+        _route.Insert(index, new Waypoint
+        {
+            Name = rules == FlightRules.Ifr ? "VFR-IFR" : "IFR-VFR", Lat = Math.Round(lat, 5), Lon = Math.Round(lon, 5), Rules = rules,
+        });
+        AfterRulesChange(compute: true);
     }
 
     private void SetSwitch(int index, string rules)
     {
         if (!FlightRules.Set(_route, index, rules)) return;
-        AfterRulesChange();
+        AfterRulesChange(compute: true);
     }
 
-    private void RemoveSwitch()
+    private void RemoveSwitches()
     {
         FlightRules.Clear(_route);
         AfterRulesChange();
@@ -137,51 +139,82 @@ public partial class MainWindow
 
     private void SwitchAtStarEntry(IfrFix fix)
     {
-        FlightRules.Clear(_route);
         // La bascule précède l'arrivée ; tout ce qui la suivrait sera recalculé avec la STAR.
         _route.Insert(_route.Count - 1, new Waypoint { Name = FixKey.Display(fix.Ident), Lat = fix.Lat, Lon = fix.Lon, Rules = FlightRules.Ifr });
-        AfterRulesChange();
+        AfterRulesChange(compute: true);
     }
 
-    /// <summary>La bascule posée, déplacée ou retirée : panneaux, carte, log et vérification suivent.</summary>
-    private void AfterRulesChange()
+    /// <summary>Bascules posées ou retirées : panneaux, carte et log suivent ; la partie IFR qui manque se calcule aussitôt.</summary>
+    private async void AfterRulesChange(bool compute = false)
     {
-        if (Mixed) _mode = FlightMode.Vfr;   // la croisière par défaut est celle de la partie à vue ; les points IFR portent leur altitude
+        ApplyRules();
+        if (!compute || !NeedsMixedIfrRoute()) return;
+        if (!await ComputeIfrRouteAsync(onlyNeeded: true) && IfrStatus.Text.Length > 0)
+            MessageBox.Show(this, IfrStatus.Text, Loc.Get("Ifr_Route_IFR"), MessageBoxButton.OK, MessageBoxImage.Information);
+        PlanStatus.Text = IfrStatus.Text;
+    }
+
+    private void ApplyRules()
+    {
+        // Vol mixte : la croisière par défaut est celle de la partie à vue (les points IFR portent leur altitude).
+        if (Mixed) _mode = FlightMode.Vfr;
+        else if (FlightRules.Segments(_route) is [var only]) _mode = only.Ifr ? FlightMode.Ifr : FlightMode.Vfr;
         RefreshRouteGrids();
         AfterAircraftChange();
         RefreshRoute();
     }
 
-    // ---------- calcul de la partie IFR ----------
+    // ---------- calcul des parties IFR ----------
 
     /// <summary>Altitude au point de bascule d'un vol militaire tant que le relief n'a pas donné celle du RTBA.</summary>
     private const double MilitaryJoinFt = 2000;
 
-    /// <summary>Vrai quand la partie IFR d'un vol mixte reste à calculer : ligne directe, points posés à la main, ou autre terrain.</summary>
-    private bool NeedsMixedIfrRoute()
+    /// <summary>Parties IFR calculables d'un vol mixte : celle du départ (SID) et celle de l'arrivée (STAR).</summary>
+    private IEnumerable<RulesSegment> EndIfrSegments() =>
+        !Mixed ? [] : FlightRules.Segments(_route).Where(s => s.Ifr && (s.From == 0 || s.To == _route.Count - 1));
+
+    /// <summary>Vrai quand cette partie IFR reste à calculer : ligne directe, points posés à la main ou du RTBA, ou autre terrain.</summary>
+    private bool NeedsCompute(RulesSegment segment)
     {
-        if (FlightRules.IfrPart(_route) is not { } part) return false;
-        bool toArrival = part.To == _route.Count - 1;
-        string typed = toArrival ? IfrArrBox.Text : IfrDepBox.Text;
-        string code = ResolveIfrCode(typed);
+        bool toArrival = segment.To == _route.Count - 1;
+        string code = ResolveIfrCode(toArrival ? IfrArrBox.Text : IfrDepBox.Text);
         if (AirportByCode(code) is null && _ifrData.Find(code) is null) return false;
-        if (part.To - part.From < 2) return true;
-        var end = _route[toArrival ? part.To : part.From];
+        var end = _route[toArrival ? segment.To : segment.From];
         if (end.Icao is not { } icao || !string.Equals(ResolveIfrCode(icao), code, StringComparison.OrdinalIgnoreCase)) return true;
-        // Les points calculés portent tous une altitude ; des points posés à la main n'en ont pas.
-        return !_route.Skip(part.From + 1).Take(part.To - part.From - 1).Any(w => w.AltitudeFt is not null);
+        return !_route.Skip(segment.From + 1).Take(segment.To - segment.From - 1).Any(w => w.IfrComputed);
     }
 
-    /// <summary>Calcule la partie IFR depuis (ou jusqu'au) point de bascule ; le reste de la route ne change pas.</summary>
-    private async Task<bool> ComputeMixedIfrRouteAsync(IfrPlanOptions options, int? fl)
+    private bool NeedsMixedIfrRoute() => EndIfrSegments().Any(NeedsCompute);
+
+    /// <summary>
+    /// Calcule les parties IFR du départ et de l'arrivée d'un vol mixte ; le reste de la route ne change pas.
+    /// <paramref name="onlyNeeded"/> laisse en place une partie déjà calculée.
+    /// </summary>
+    private async Task<bool> ComputeMixedIfrRouteAsync(IfrPlanOptions options, int? fl, bool onlyNeeded)
     {
-        int k = FlightRules.SwitchIndex(_route);
-        var join = _route[k];
-        bool ifrAfter = join.Rules == FlightRules.Ifr;
+        var lines = new List<string>();
+        // L'arrivée d'abord : la remplacer ne décale pas les points du départ.
+        foreach (bool arrival in new[] { true, false })
+        {
+            var segment = EndIfrSegments().FirstOrDefault(s => (s.To == _route.Count - 1) == arrival);
+            if (segment is null || (onlyNeeded && !NeedsCompute(segment))) continue;
+            if (await ComputeSegmentAsync(segment, arrival, options, fl, onlyNeeded) is not { } line) return false;
+            lines.Add(line);
+        }
+        IfrStatus.Foreground = System.Windows.Media.Brushes.LightGreen;
+        IfrStatus.Text = lines.Count > 0 ? string.Join("\n", lines) : Loc.Get("Rules_Rien_a_calculer");
+        RefreshVerticalInfo();
+        return true;
+    }
+
+    private async Task<string?> ComputeSegmentAsync(RulesSegment segment, bool arrival, IfrPlanOptions options, int? fl, bool onlyNeeded)
+    {
+        var join = _route[arrival ? segment.From : segment.To];
         string dep = ResolveIfrCode(IfrDepBox.Text), arr = ResolveIfrCode(IfrArrBox.Text);
         // En militaire, on bascule depuis la basse altitude, pas depuis la croisière : le calcul du RTBA affinera cette valeur.
         if (_military) join.AltitudeFt ??= MilitaryJoinFt;
         double vfrFt = join.AltitudeFt ?? Parse(VfrAltBox, 2500);
+        options.FlightLevel = fl;
 
         async Task<IfrPlanResult> PlanAsync()
         {
@@ -190,7 +223,7 @@ public partial class MainWindow
             EnsureProcedures(dep, arr);
             var data = _ifrData;
             double lat = join.Lat, lon = join.Lon;
-            return await Task.Run(() => ifrAfter ? IfrRouter.PlanFrom(data, lat, lon, arr, options) : IfrRouter.PlanTo(data, dep, lat, lon, options));
+            return await Task.Run(() => arrival ? IfrRouter.PlanFrom(data, lat, lon, arr, options) : IfrRouter.PlanTo(data, dep, lat, lon, options));
         }
 
         var result = await PlanAsync();
@@ -198,15 +231,15 @@ public partial class MainWindow
         {
             IfrStatus.Foreground = System.Windows.Media.Brushes.Gold;
             IfrStatus.Text = result.Error + MissingDataHint(dep, arr);
-            return false;
+            return null;
         }
 
-        double depFt = ifrAfter ? vfrFt : AirportByCode(dep)?.ElevationFt ?? 0;
-        double arrFt = ifrAfter ? AirportByCode(arr)?.ElevationFt ?? 0 : vfrFt;
-        List<Waypoint> Part(IEnumerable<IfrRoutePoint> points)
+        double depFt = arrival ? vfrFt : AirportByCode(dep)?.ElevationFt ?? 0;
+        double arrFt = arrival ? AirportByCode(arr)?.ElevationFt ?? 0 : vfrFt;
+        List<Waypoint> Outline(IEnumerable<IfrRoutePoint> points)
         {
             var list = points.Select(p => new Waypoint { Lat = p.Lat, Lon = p.Lon }).ToList();
-            if (ifrAfter) list.Insert(0, join); else list.Add(join);
+            if (arrival) list.Insert(0, join); else list.Add(join);
             return list;
         }
 
@@ -214,35 +247,39 @@ public partial class MainWindow
         var aircraft = AircraftFor(FlightMode.Ifr);
         if (aircraft is not null)
         {
-            var outline = Part(ifr.Points);
+            var outline = Outline(ifr.Points);
             double track = MagneticTrack(outline[0], outline[^1]);
-            double requested = fl is { } asked ? asked * 100.0 : aircraft.CruiseAltFt;
+            double requested = fl is { } asked ? asked * 100.0 : RequestedIfrCruiseFt(aircraft);
             vertical = VerticalPlanner.Compute(Total(outline), depFt, arrFt, requested, aircraft, track);
             if (vertical.Limited)
             {
                 options.FlightLevel = vertical.CruiseFl;
                 if ((await PlanAsync()).Route is { } lower) ifr = lower;
-                vertical = VerticalPlanner.Compute(Total(Part(ifr.Points)), depFt, arrFt, vertical.CruiseFt, aircraft, track);
-                IfrFlBox.Text = vertical.CruiseFl.ToString();
+                vertical = VerticalPlanner.Compute(Total(Outline(ifr.Points)), depFt, arrFt, vertical.CruiseFt, aircraft, track);
             }
         }
 
         IlsFinal? ilsFinal = null;
         string? ilsNote = null;
-        if (ifrAfter && IfrIlsCheck.IsChecked == true)
+        if (arrival && IfrIlsCheck.IsChecked == true)
             (ifr, ilsFinal, ilsNote) = IlsPlanner.Apply(ifr, _ils, Chosen(IfrArrRunwayBox), arrFt);
 
-        var part = FlightRules.IfrPart(_route)!.Value;
-        if (part.To - part.From > 1 && MessageBox.Show(this, Loc.Get("Rules_Remplacer_la_partie_IFR"), Loc.Get("Ifr_Route_IFR"),
+        // Les points RTBA d'une partie passée en IFR se remplacent sans question ; ceux posés à la main, non.
+        var replaced = _route.Skip(segment.From + 1).Take(segment.To - segment.From - 1).ToList();
+        bool worthAsking = replaced.Any(w => !LowLevelRouter.IsGenerated(w) && (!onlyNeeded || !w.IfrComputed));
+        if (worthAsking && MessageBox.Show(this, Loc.Get("Rules_Remplacer_la_partie_IFR"), Loc.Get("Ifr_Route_IFR"),
                 MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
-            return false;
+        {
+            IfrStatus.Text = "";
+            return null;
+        }
 
         var slice = ToRouteWaypoints(ifr, ilsFinal);
-        if (ifrAfter) slice.Insert(0, join); else slice.Add(join);
+        foreach (var w in slice) w.IfrComputed = true;
+        if (arrival) slice.Insert(0, join); else slice.Add(join);
         if (vertical is not null && aircraft is not null)
         {
-            var computed = slice.Where(w => w != join).ToList();
-            DropUnreachableAltitudes(computed, vertical.CruiseFt);
+            DropUnreachableAltitudes(slice.Where(w => w != join), vertical.CruiseFt);
             InsertVerticalPoints(slice, vertical);
             // Chaque point de la partie IFR porte son altitude : le reste du vol garde l'altitude de croisière à vue.
             double total = Total(slice), along = 0;
@@ -250,33 +287,37 @@ public partial class MainWindow
             {
                 if (i > 0) along += NavMath.DistanceNm(slice[i - 1], slice[i]);
                 var w = slice[i];
-                if (w == join || w.IsAirport || w.AltitudeFt is not null) continue;
+                if (w == join) continue;
+                w.IfrComputed = true;
+                if (w.IsAirport || w.AltitudeFt is not null) continue;
                 double ft = Math.Min(vertical.CruiseFt, Math.Min(depFt + aircraft.ClimbFtPerNm * along, arrFt + aircraft.DescentFtPerNm * (total - along)));
                 w.AltitudeFt = Math.Round(ft / 100) * 100;
             }
         }
 
-        var route = ifrAfter ? _route.Take(k).Concat(slice).ToList() : slice.Concat(_route.Skip(k + 1)).ToList();
+        var route = arrival
+            ? _route.Take(segment.From).Concat(slice).ToList()
+            : slice.Concat(_route.Skip(segment.To + 1)).ToList();
+        // Le départ recalculé est un point neuf : il reste marqué IFR tant que le reste de la route ne le dit pas.
+        if (!arrival) route[0].Rules = FlightRules.Ifr;
         _route.Clear();
         foreach (var w in route) _route.Add(w);
-        AfterRulesChange();
+        ApplyRules();
         FitRoute();
 
-        IfrStatus.Foreground = System.Windows.Media.Brushes.LightGreen;
-        IfrStatus.Text = Loc.F("Ifr_Route_summary", ifr.Description, ifr.DistanceNm, ifr.Points.Count)
+        return Loc.F("Ifr_Route_summary", ifr.Description, ifr.DistanceNm, ifr.Points.Count)
             + (ilsFinal is not null && ilsNote is null ? "\n" + ilsFinal.Summary : "") + (ilsNote is not null ? "\n" + ilsNote : "");
-        return true;
     }
 
-    /// <summary>« Vol mixte : VFR de A à B, puis IFR jusqu'à C », ou null si le vol n'est pas mixte.</summary>
+    /// <summary>« Vol mixte : IFR de A à B, puis VFR de B à C… », ou null si le vol n'est pas mixte.</summary>
     private string? RulesSummary()
     {
-        int k = FlightRules.SwitchIndex(_route);
-        if (k < 0) return null;
         var route = _route.ToList();
+        var segments = FlightRules.Segments(route);
+        if (segments.Count < 2) return null;
         static string Name(Waypoint w) => w.Icao ?? w.Name;
-        double before = Total(route.Take(k + 1).ToList()), after = Total(route.Skip(k).ToList());
-        return Loc.F(Loc.FormatCulture, route[k].Rules == FlightRules.Ifr ? "Rules_Resume_VFR_IFR" : "Rules_Resume_IFR_VFR",
-            Name(route[0]), Name(route[k]), before, Name(route[^1]), after);
+        var parts = segments.Select(s => Loc.F(Loc.FormatCulture, "Rules_Partie", s.Ifr ? "IFR" : "VFR",
+            Name(route[s.From]), Name(route[s.To]), Total(route.GetRange(s.From, s.To - s.From + 1))));
+        return Loc.F("Rules_Resume", string.Join(Loc.Get("Rules_Puis"), parts));
     }
 }

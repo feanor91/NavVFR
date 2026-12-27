@@ -1384,11 +1384,8 @@
   <data name="Rules_Passer_ici" xml:space="preserve"><value>Switch to {0} here</value></data>
   <data name="Rules_A_partir_du_point" xml:space="preserve"><value>{0} from this point</value></data>
   <data name="Rules_Entree_de_STAR" xml:space="preserve"><value>IFR at the entry of STAR {0} ({1})</value></data>
-  <data name="Rules_Supprimer" xml:space="preserve"><value>Remove the VFR/IFR switch</value></data>
   <data name="Rules_Passage_en" xml:space="preserve"><value>▶ Switch to {0}.</value></data>
   <data name="Rules_Remplacer_la_partie_IFR" xml:space="preserve"><value>Replace the IFR part of the route with the calculated route?</value></data>
-  <data name="Rules_Resume_VFR_IFR" xml:space="preserve"><value>Mixed flight: VFR from {0} to {1} ({2:0} NM), then IFR to {3} ({4:0} NM).</value></data>
-  <data name="Rules_Resume_IFR_VFR" xml:space="preserve"><value>Mixed flight: IFR from {0} to {1} ({2:0} NM), then VFR to {3} ({4:0} NM).</value></data>
   <data name="Ui_Bidons" xml:space="preserve"><value>External tanks</value></data>
   <data name="Ui_Bidons_tooltip" xml:space="preserve"><value>Counted full in endurance and range. Their drag and weight are not modelled: keep a margin.</value></data>
   <data name="Tank_Aucun" xml:space="preserve"><value>No external tank</value></data>
@@ -1399,4 +1396,10 @@
   <data name="AircraftWindow_Bidons_volumes" xml:space="preserve"><value>External tanks: volumes in L (optional)</value></data>
   <data name="AircraftWindow_Bidons_tooltip" xml:space="preserve"><value>Possible volumes separated by spaces, e.g. 1250 2000.</value></data>
   <data name="AircraftWindow_Bidons_nombre" xml:space="preserve"><value>External tanks: maximum number</value></data>
+  <data name="Rules_Supprimer" xml:space="preserve"><value>Remove all switches</value></data>
+  <data name="Rules_Supprimer_point" xml:space="preserve"><value>Remove the switch at this point</value></data>
+  <data name="Rules_Partie" xml:space="preserve"><value>{0} from {1} to {2} ({3:0} NM)</value></data>
+  <data name="Rules_Puis" xml:space="preserve"><value>, then </value></data>
+  <data name="Rules_Resume" xml:space="preserve"><value>Mixed flight: {0}.</value></data>
+  <data name="Rules_Rien_a_calculer" xml:space="preserve"><value>No IFR part to calculate: between two visual parts, your own points are kept.</value></data>
 </root>

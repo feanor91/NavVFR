@@ -21,6 +21,9 @@ public sealed class Waypoint
     /// <summary>Changement de règles de vol à partir de ce point : « IFR » ou « VFR » (voir <see cref="Services.FlightRules"/>) ; null = aucun.</summary>
     public string? Rules { get; set; }
 
+    /// <summary>Point posé par le calcul de la partie IFR d'un vol mixte.</summary>
+    public bool IfrComputed { get; set; }
+
     public bool IsAirport => !string.IsNullOrEmpty(Icao);
 
     [JsonIgnore]

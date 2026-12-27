@@ -108,7 +108,7 @@ public static class FlightSheetBuilder
         for (int i = 0; i < input.Log.Legs.Count; i++)
         {
             var l = input.Log.Legs[i];
-            string rules = FlightRules.SwitchIndex(input.Route) < 0 ? "" : FlightRules.IsIfrLeg(input.Route, i) ? " (IFR)" : " (VFR)";
+            string rules = !FlightRules.IsMixed(input.Route) ? "" : FlightRules.IsIfrLeg(input.Route, i) ? " (IFR)" : " (VFR)";
             navRows.Add([(i + 1).ToString(Fr), $"{l.From} → {l.To}{rules}", l.DistanceNm.ToString("0.0", Fr), $"{l.TrueCourse:000}°", $"{l.MagneticCourse:000}°",
                 $"{l.WindCorrection:+0;-0;0}°", $"{l.MagneticHeading:000}°", $"{l.GroundSpeedKt:0}", l.Time, l.FuelL.ToString("0.0", Fr), l.Eta, ""]);
         }

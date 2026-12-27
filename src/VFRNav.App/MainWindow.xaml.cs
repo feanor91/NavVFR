@@ -411,14 +411,12 @@ public partial class MainWindow : Window
 
         // Chaque branche suit le grand cercle (celui que mesurent la distance et le cap du log), pas la droite de la projection.
         var lineFeatures = new List<IFeature>();
-        // La partie IFR d'un vol mixte se trace en violet.
+        // Les parties IFR d'un vol mixte se tracent en violet.
         var all = _route.ToList();
-        int join = FlightRules.SwitchIndex(all);
-        var parts = join < 0 ? [(all, false)] : new List<(List<Waypoint> Points, bool Ifr)>
-        {
-            (all.GetRange(0, join + 1), all[join].Rules == FlightRules.Vfr),
-            (all.GetRange(join, all.Count - join), all[join].Rules == FlightRules.Ifr),
-        };
+        var rulesParts = FlightRules.Segments(all);
+        var parts = rulesParts.Count < 2
+            ? [(all, false)]
+            : rulesParts.Select(s => (all.GetRange(s.From, s.To - s.From + 1), s.Ifr)).ToList();
         foreach (var (points, ifrPart) in parts)
         foreach (var segment in RouteGeometry.GreatCircleLines(points))
         {
@@ -449,7 +447,7 @@ public partial class MainWindow : Window
             });
             f.Styles.Add(new LabelStyle { Text = (i + 1).ToString(), ForeColor = Color.White, BackColor = new Brush(Color.Transparent) });
             if (!string.IsNullOrWhiteSpace(_route[i].Name)) f.Styles.Add(PointNameLabel(
-                _route[i].Rules is { } rules && i == join ? $"{_route[i].Name} ▸ {rules}" : _route[i].Name, NearestNeighbour(pts, i)));
+                _route[i].Rules is { } rules && rulesParts.Count > 1 ? $"{_route[i].Name} ▸ {rules}" : _route[i].Name, NearestNeighbour(pts, i)));
             markers.Add(f);
         }
         _waypointLayer.Features = markers;
@@ -510,8 +508,7 @@ public partial class MainWindow : Window
 
     private void Reverse_Click(object sender, RoutedEventArgs e)
     {
-        var items = _route.Reverse().ToList();
-        FlightRules.Invert(items);
+        var items = FlightRules.Reverse(_route);
         _route.Clear();
         foreach (var w in items) _route.Add(w);
     }

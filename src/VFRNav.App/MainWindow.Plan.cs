@@ -20,7 +20,7 @@ public partial class MainWindow
     {
         PlanButton.IsEnabled = false;
         // En IFR, le plan part de la route calculée : on la calcule d'abord si ce n'est pas fait.
-        if (NeedsIfrRoute() && !await ComputeIfrRouteAsync())
+        if (NeedsIfrRoute() && !await ComputeIfrRouteAsync(onlyNeeded: true))
         {
             PlanStatus.Text = IfrStatus.Text;
             PlanButton.IsEnabled = true;
@@ -156,7 +156,12 @@ public partial class MainWindow
             {
                 networkNm += path.NetworkNm;
                 outsideNm += path.OutsideNm;
-                built.AddRange(path.Points.Select(p => new Waypoint { Name = LowLevelRouter.PointName(number++), Lat = p.Lat, Lon = p.Lon }));
+                // Un point de bascule garde son nom (« RTBA4 ») : la numérotation le saute pour ne pas le doubler.
+                built.AddRange(path.Points.Select(p =>
+                {
+                    while (anchors.Any(w => w.Name == LowLevelRouter.PointName(number))) number++;
+                    return new Waypoint { Name = LowLevelRouter.PointName(number++), Lat = p.Lat, Lon = p.Lon };
+                }));
             }
             built.Add(b);
         }
@@ -175,11 +180,12 @@ public partial class MainWindow
                 double ground = legs.Max(l => terrain.LegMaxFt(l) ?? 0);
                 built[i].AltitudeFt = Math.Ceiling((ground + LowLevelRouter.HeightAglFt(zones, built[i].Lat, built[i].Lon)) / 100) * 100;
             }
-            // Le point de bascule prend l'altitude du point très basse altitude qui le touche.
-            if (FlightRules.SwitchIndex(built) is int k and > 0)
+            // Chaque point de bascule prend l'altitude du point très basse altitude qui le touche.
+            for (int k = 0; k < built.Count; k++)
             {
-                var low = built[built[k].Rules == FlightRules.Ifr ? k - 1 : k + 1];
-                if (LowLevelRouter.IsGenerated(low) && low.AltitudeFt is { } ft) built[k].AltitudeFt = ft;
+                if (built[k].Rules is not { } rules) continue;
+                int side = rules == FlightRules.Ifr ? k - 1 : k + 1;
+                if (side >= 0 && side < built.Count && LowLevelRouter.IsGenerated(built[side]) && built[side].AltitudeFt is { } ft) built[k].AltitudeFt = ft;
             }
         }
         catch (Exception ex) when (ex is HttpRequestException or System.Text.Json.JsonException or InvalidOperationException)

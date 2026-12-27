@@ -9,44 +9,54 @@ public class FlightRulesTests
 {
     private static List<Waypoint> Route(int count) => Enumerable.Range(0, count).Select(i => new Waypoint { Name = $"P{i}", Lat = 45 + i }).ToList();
 
+    private static (int, int, bool)[] Parts(List<Waypoint> route) => FlightRules.Segments(route).Select(s => (s.From, s.To, s.Ifr)).ToArray();
+
     [Fact]
-    public void Switch_splits_the_route_and_is_unique()
+    public void A_switch_splits_the_route()
     {
         var route = Route(5);
-        Assert.Equal(-1, FlightRules.SwitchIndex(route));
-        Assert.True(FlightRules.Set(route, 1, FlightRules.Ifr));
+        Assert.Empty(FlightRules.Segments(route));
         Assert.True(FlightRules.Set(route, 3, FlightRules.Ifr));
-        Assert.Equal(3, FlightRules.SwitchIndex(route));
-        Assert.Equal((3, 4), FlightRules.IfrPart(route));
-        Assert.False(FlightRules.IsIfrLeg(route, 2));
-        Assert.True(FlightRules.IsIfrLeg(route, 3));
+        Assert.Equal([(0, 3, false), (3, 4, true)], Parts(route));
     }
 
     [Fact]
-    public void Departure_and_arrival_cannot_be_the_switch()
+    public void Ifr_departure_then_vfr_then_ifr_again()
+    {
+        var route = Route(6);
+        FlightRules.Set(route, 0, FlightRules.Ifr);
+        FlightRules.Set(route, 2, FlightRules.Vfr);
+        FlightRules.Set(route, 4, FlightRules.Ifr);
+        Assert.Equal([(0, 2, true), (2, 4, false), (4, 5, true)], Parts(route));
+        Assert.True(FlightRules.IsMixed(route));
+    }
+
+    [Fact]
+    public void The_departure_alone_gives_one_rule_and_the_arrival_takes_none()
     {
         var route = Route(3);
-        Assert.False(FlightRules.Set(route, 0, FlightRules.Ifr));
         Assert.False(FlightRules.Set(route, 2, FlightRules.Ifr));
-        Assert.Null(FlightRules.IfrPart(route));
+        Assert.True(FlightRules.Set(route, 0, FlightRules.Ifr));
+        Assert.Equal([(0, 2, true)], Parts(route));
+        Assert.False(FlightRules.IsMixed(route));
     }
 
     [Fact]
-    public void Reversed_route_keeps_the_same_ifr_side()
+    public void Reversed_route_keeps_the_rules_of_each_leg()
     {
-        var route = Route(4);
-        FlightRules.Set(route, 1, FlightRules.Ifr);   // IFR sur les deux derniers tronçons
-        route.Reverse();
-        FlightRules.Invert(route);
-        Assert.Equal((0, 2), FlightRules.IfrPart(route));
+        var route = Route(6);
+        FlightRules.Set(route, 2, FlightRules.Vfr);
+        FlightRules.Set(route, 4, FlightRules.Ifr);
+        var reversed = FlightRules.Reverse(route);
+        Assert.Equal([(0, 1, true), (1, 3, false), (3, 5, true)], Parts(reversed));
     }
 
     [Fact]
-    public void Switch_survives_saving_the_route()
+    public void Switches_survive_saving_the_route()
     {
         var route = Route(3);
         FlightRules.Set(route, 1, FlightRules.Vfr);
-        Assert.Equal(1, FlightRules.SwitchIndex(RouteFile.Deserialize(RouteFile.Serialize(route))));
+        Assert.Equal([(0, 1, true), (1, 2, false)], Parts(RouteFile.Deserialize(RouteFile.Serialize(route))));
     }
 
     [Fact]
@@ -72,6 +82,14 @@ public class FlightRulesTests
         Assert.Contains("TSTDI", idents);
         Assert.Equal("LFMN", idents[^1]);
         Assert.DoesNotContain(result.Route.Description.Split(' '), t => t.StartsWith('#'));
+    }
+
+    [Fact]
+    public void Procedures_chosen_for_the_airports_do_not_apply_to_the_switch_point()
+    {
+        var data = IfrSampleData.Create();
+        Assert.True(IfrRouter.PlanFrom(data, 44.5, 6.5, "LFMN", new IfrPlanOptions { Sid = "TST1A" }).Success);
+        Assert.True(IfrRouter.PlanTo(data, "LFPG", 48.3, 2.5, new IfrPlanOptions { Star = "TST3N", DepartureRunway = "26L" }).Success);
     }
 
     [Fact]

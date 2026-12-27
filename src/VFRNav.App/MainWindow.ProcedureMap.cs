@@ -63,11 +63,11 @@ public partial class MainWindow
         if (IfrProcedureMapCheck.IsChecked == true && (_mode == FlightMode.Ifr || Mixed))
         {
             // Vol mixte : pas de SID pour un départ à vue, pas de STAR pour une arrivée à vue.
-            var part = FlightRules.IfrPart(_route);
-            if (part is null || part.Value.From == 0)
-            Draw(features, ResolveIfrCode(IfrDepBox.Text), ProcedureKind.Sid, Chosen(IfrDepRunwayBox), _hoverSid ?? Chosen(IfrSidBox));
-            if (part is null || part.Value.To == _route.Count - 1)
-            Draw(features, ResolveIfrCode(IfrArrBox.Text), ProcedureKind.Star, Chosen(IfrArrRunwayBox), _hoverStar ?? Chosen(IfrStarBox));
+            bool mixed = Mixed;
+            if (!mixed || FlightRules.IsIfrLeg(_route, 0))
+                Draw(features, ResolveIfrCode(IfrDepBox.Text), ProcedureKind.Sid, Chosen(IfrDepRunwayBox), _hoverSid ?? Chosen(IfrSidBox));
+            if (!mixed || FlightRules.IsIfrLeg(_route, _route.Count - 2))
+                Draw(features, ResolveIfrCode(IfrArrBox.Text), ProcedureKind.Star, Chosen(IfrArrRunwayBox), _hoverStar ?? Chosen(IfrStarBox));
         }
         _procedureLayer.Features = features;
         _procedureLayer.DataHasChanged();

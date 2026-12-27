@@ -197,7 +197,7 @@ public partial class MainWindow
     }
 
     /// <summary>Calcule la route IFR entre les terrains saisis et la met dans la route. Faux si rien n'a changé (erreur, refus).</summary>
-    private async Task<bool> ComputeIfrRouteAsync()
+    private async Task<bool> ComputeIfrRouteAsync(bool onlyNeeded = false)
     {
         if (!Mixed) SetMode(FlightMode.Ifr);
         string dep = ResolveIfrCode(IfrDepBox.Text), arr = ResolveIfrCode(IfrArrBox.Text);
@@ -222,7 +222,7 @@ public partial class MainWindow
             ArrivalRunway = Chosen(IfrArrRunwayBox),
             FlightLevel = fl,
         };
-        if (Mixed) return await ComputeMixedIfrRouteAsync(options, fl);
+        if (Mixed) return await ComputeMixedIfrRouteAsync(options, fl, onlyNeeded);
         IfrPlanResult result;
         using (BeginBusy(Loc.Get("Busy_Calcul_de_la_route_IFR")))
         {

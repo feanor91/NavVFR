@@ -158,7 +158,7 @@ public partial class MainWindow
         {
             mode = mode == FlightMode.Ifr ? FlightMode.Vfr : FlightMode.Ifr;
             _mode = mode;
-            RemoveSwitch();
+            RemoveSwitches();
         }
         SetMode(mode);
         UpdateModeUi();   // recocher la case si on a cliqué sur celle qui était déjà active
