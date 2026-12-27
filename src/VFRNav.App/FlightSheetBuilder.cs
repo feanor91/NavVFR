@@ -73,7 +73,7 @@ public static class FlightSheetBuilder
         doc.Blocks.Add(Small(Loc.Get("FlightSheetBuilder_Pilote_Avion_immat_Depart_prevu")));
 
         // --- Paramètres et totaux
-        doc.Blocks.Add(Section("Vol"));
+        doc.Blocks.Add(Section(Loc.Get("FlightSheetBuilder_Vol")));
         double reserveL = 0.5 * p.BurnLph;
         doc.Blocks.Add(Facts(
             (Loc.Get("FlightSheetBuilder_Distance"), $"{input.Log.TotalDistanceNm.ToString("0.#", Fr)} NM"),
@@ -102,7 +102,7 @@ public static class FlightSheetBuilder
 
         // --- Tableau de navigation
         doc.Blocks.Add(Section(Loc.Get("FlightSheetBuilder_Navigation")));
-        var navHeaders = new[] { "N°", "De → À", Loc.Get("FlightSheetBuilder_Dist_NM"), "Rv", "Rm", Loc.Get("Ui_Derive"), "Cm", "GS\nkt", Loc.Get("Ui_Temps"), Loc.Get("FlightSheetBuilder_Carb_L"), Loc.Get("FlightSheetBuilder_Heure_prevue"), Loc.Get("FlightSheetBuilder_Heure_reelle") };
+        var navHeaders = new[] { "N°", Loc.Get("Ui_De_A"), Loc.Get("FlightSheetBuilder_Dist_NM"), "Rv", "Rm", Loc.Get("Ui_Derive"), "Cm", "GS\nkt", Loc.Get("Ui_Temps"), Loc.Get("FlightSheetBuilder_Carb_L"), Loc.Get("FlightSheetBuilder_Heure_prevue"), Loc.Get("FlightSheetBuilder_Heure_reelle") };
         var navRows = new List<string[]>();
         var navStarts = new List<double>();
         for (int i = 0; i < input.Log.Legs.Count; i++)

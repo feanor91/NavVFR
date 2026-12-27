@@ -14,6 +14,10 @@ L'interface, les messages, la feuille de route, le glossaire et la météo déco
 
 Non traduits : les textes des procédures VFR lus sur les cartes VAC (`vfr-data`), qui sont des données sources en français.
 
+## Guide utilisateur
+
+Guide illustré : [français](docs/guide.fr.html) · [English](docs/guide.en.html). Il est installé avec l'application (bouton « Guide utilisateur » ou F1).
+
 ## Ce que fait l'application
 
 ### Carte, zones et aide

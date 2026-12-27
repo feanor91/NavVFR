@@ -19,6 +19,11 @@
     <Content Include="..\..\vfr-data\**\*" Link="vfr-data\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
+  <!-- Guide utilisateur (français et anglais, avec ses captures), ouvert par le bouton « Guide utilisateur » ou F1. -->
+  <ItemGroup>
+    <Content Include="..\..\docs\**\*" Link="docs\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Mapsui.Wpf" Version="5.1.0" />
   </ItemGroup>

@@ -1402,4 +1402,11 @@
   <data name="Rules_Puis" xml:space="preserve"><value>, puis </value></data>
   <data name="Rules_Resume" xml:space="preserve"><value>Vol mixte : {0}.</value></data>
   <data name="Rules_Rien_a_calculer" xml:space="preserve"><value>Aucune partie IFR à calculer : entre deux passages en vol à vue, les points restent ceux que tu as posés.</value></data>
+  <data name="Aide_Guide_introuvable" xml:space="preserve"><value>Guide introuvable : {0}</value></data>
+  <data name="Ui_Guide_utilisateur" xml:space="preserve"><value>❔ Guide utilisateur (F1)</value></data>
+  <data name="Ui_Page_des_donnees_du_SIA" xml:space="preserve"><value>Ouvrir la page de téléchargement du SIA</value></data>
+  <data name="Ui_Aide_AIRAC" xml:space="preserve"><value>Mettre à jour les données (tous les 28 jours) :&#10;1. Ouvre la page du SIA (bouton ci-dessous) et ajoute au panier « Données aéronautiques XML AIRAC » du cycle en vigueur. C’est gratuit ; le site peut demander un compte.&#10;2. Termine la commande et télécharge le fichier zip.&#10;3. Clique sur « Charger les données AIRAC (SIA)… » et choisis ce zip, sans le décompresser.&#10;Les SID/STAR et les routes hors de France se lisent dans MSFS (boutons plus bas).</value></data>
+  <data name="Ui_Nom" xml:space="preserve"><value>Nom</value></data>
+  <data name="Ui_De_A" xml:space="preserve"><value>De → A</value></data>
+  <data name="FlightSheetBuilder_Vol" xml:space="preserve"><value>Vol</value></data>
 </root>

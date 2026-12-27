@@ -447,7 +447,7 @@ public partial class MainWindow : Window
             });
             f.Styles.Add(new LabelStyle { Text = (i + 1).ToString(), ForeColor = Color.White, BackColor = new Brush(Color.Transparent) });
             if (!string.IsNullOrWhiteSpace(_route[i].Name)) f.Styles.Add(PointNameLabel(
-                _route[i].Rules is { } rules && rulesParts.Count > 1 ? $"{_route[i].Name} ▸ {rules}" : _route[i].Name, NearestNeighbour(pts, i)));
+                _route[i].Rules is { } rules && rulesParts.Count > 1 ? $"{_route[i].Name} » {rules}" : _route[i].Name, NearestNeighbour(pts, i)));
             markers.Add(f);
         }
         _waypointLayer.Features = markers;

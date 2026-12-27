@@ -1402,4 +1402,11 @@
   <data name="Rules_Puis" xml:space="preserve"><value>, then </value></data>
   <data name="Rules_Resume" xml:space="preserve"><value>Mixed flight: {0}.</value></data>
   <data name="Rules_Rien_a_calculer" xml:space="preserve"><value>No IFR part to calculate: between two visual parts, your own points are kept.</value></data>
+  <data name="Aide_Guide_introuvable" xml:space="preserve"><value>Guide not found: {0}</value></data>
+  <data name="Ui_Guide_utilisateur" xml:space="preserve"><value>❔ User guide (F1)</value></data>
+  <data name="Ui_Page_des_donnees_du_SIA" xml:space="preserve"><value>Open the SIA download page</value></data>
+  <data name="Ui_Aide_AIRAC" xml:space="preserve"><value>Updating the data (every 28 days):&#10;1. Open the SIA page (button below) and add “Données aéronautiques XML AIRAC” for the current cycle to the basket. It is free; the site may ask for an account. The site is in French.&#10;2. Complete the order and download the zip file.&#10;3. Click “Load the AIRAC data (SIA)…” and pick that zip, without extracting it.&#10;SIDs/STARs and routes outside France are read from MSFS (buttons below).</value></data>
+  <data name="Ui_Nom" xml:space="preserve"><value>Name</value></data>
+  <data name="Ui_De_A" xml:space="preserve"><value>From → To</value></data>
+  <data name="FlightSheetBuilder_Vol" xml:space="preserve"><value>Flight</value></data>
 </root>

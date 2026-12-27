@@ -14,6 +14,10 @@ The interface, messages, flight sheet, glossary and decoded weather are availabl
 
 Not translated: the VFR procedure texts read from the VAC charts (`vfr-data`), which are French source data.
 
+## User guide
+
+Illustrated guide: [English](docs/guide.en.html) · [français](docs/guide.fr.html). It is installed with the application ("User guide" button or F1).
+
 ## What the application does
 
 ### Map, zones and help
