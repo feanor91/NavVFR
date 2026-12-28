@@ -9,7 +9,7 @@
 <body>
 <h1>MSFS Rhumb — User guide</h1>
 <p>Plan VFR, IFR and military flights for Microsoft Flight Simulator. <a href="guide.fr.html">Version française</a></p>
-<p class="warn"><strong>For flight simulation only.</strong> MSFS Rhumb does not replace the AIP, NOTAMs or official weather. Do not use it for a real flight.</p>
+<p class="warn"><strong>For flight simulation only.</strong> MSFS Rhumb does not replace the AIP, NOTAMs or official weather. It must not be used for a real flight.</p>
 
 <nav>
 <ol>
@@ -28,8 +28,8 @@
 
 <h2 id="start">1. Getting started</h2>
 <ul>
-<li>Install MSFS Rhumb with <code>MSFS-Rhumb-Setup-x.y.z.exe</code>. No other software is needed.</li>
-<li>Choose the language (English or French) in <span class="b">Settings → LANGUE / LANGUAGE</span>; it applies after a restart.</li>
+<li>The user installs MSFS Rhumb with <code>MSFS-Rhumb-Setup-x.y.z.exe</code>. No other software is needed.</li>
+<li>The language (English or French) is chosen in <span class="b">Settings → LANGUE / LANGUAGE</span>; it applies after a restart.</li>
 <li>Optional keys go in <span class="b">Settings → Data sources, updates and keys</span>: OpenAIP (airspaces), CARTO (base maps), ICAO API Data Service (NOTAMs inside the application).</li>
 <li><kbd>F1</kbd> or the <span class="b">User guide</span> button, at the top of the left column, opens this guide.</li>
 </ul>
@@ -39,7 +39,7 @@
 <table>
 <tr><th>Area</th><th>Content</th></tr>
 <tr><td>Left column</td><td><strong>Common</strong>: flight type, aircraft, route, cruise, departure time, alternates, flight plan calculation. <strong>IFR</strong>: runways, SID, STAR, IFR route calculation. <strong>Settings</strong>: conditions, base map, weather, filters, data. Each part can be folded.</td></tr>
-<tr><td>Map</td><td>Airports, airspaces, navaids and your route. Wheel to zoom, drag to move.</td></tr>
+<tr><td>Map</td><td>Airports, airspaces, navaids and the planned route. Wheel to zoom, drag to move.</td></tr>
 <tr><td>Top right buttons</td><td>Live information, Glossary (abbreviations explained), VAC charts.</td></tr>
 <tr><td>Bottom tabs</td><td>Navigation log, forecast, METAR / TAF, NOTAM, vertical profile.</td></tr>
 </table>
@@ -47,37 +47,37 @@
 <h2 id="vfr">3. Planning a VFR flight</h2>
 <h3>Departure, arrival and aircraft</h3>
 <ol>
-<li>Tick <span class="b">VFR</span>.</li>
-<li>Choose the <strong>aircraft</strong>. Its speeds, fuel burn and fuel capacity can be created or edited with the manage button next to the list.</li>
-<li>Enter the <strong>departure</strong> and <strong>arrival</strong> (ICAO code or city).</li>
-<li>Set the cruise altitude and, to get forecasts, the departure date and time (UTC).</li>
+<li>The pilot ticks <span class="b">VFR</span>.</li>
+<li>The pilot chooses the <strong>aircraft</strong>. Its speeds, fuel burn and fuel capacity can be created or edited with the manage button next to the list.</li>
+<li>The pilot enters the <strong>departure</strong> and <strong>arrival</strong> (ICAO code or city).</li>
+<li>The pilot sets the cruise altitude and, to get forecasts, the departure date and time (UTC).</li>
 </ol>
 <h3>The route</h3>
 <ul>
 <li>A click on the map adds a turning point; a click on an airport adds the airport.</li>
-<li>Drag a point to move it. Click a point to remove it.</li>
+<li>A point is moved by dragging it. A click on a point removes it.</li>
 <li>In the list: <span class="b">↑</span> <span class="b">↓</span> change the order, <span class="b">Reverse</span> turns the route around, <span class="b">Clear</span> empties it. The Alt column gives a point its own altitude.</li>
 <li>Point <strong>notes</strong> (landmarks, frequencies) are printed on the flight sheet.</li>
 </ul>
 <h3>Calculate</h3>
-<p>Click <span class="b">Calculate the flight plan and flight sheet</span>. The route check reports prohibited or restricted areas at your altitude, close terrain and insufficient fuel.</p>
+<p>The pilot clicks <span class="b">Calculate the flight plan and flight sheet</span>. The route check reports prohibited or restricted areas at the planned altitude, close terrain and insufficient fuel.</p>
 <h3>Profile, forecast, alternates</h3>
 <ul>
-<li><strong>Profile</strong> tab: terrain, airspaces and obstacles. You can drag a point's altitude or the cruise line there.</li>
-<li><strong>Forecast</strong> tab: wind, clouds and visibility at the time you pass each point.</li>
-<li><strong>Alternates</strong>: enter the ICAO codes of diversion airports to get distance, heading, time and fuel.</li>
+<li><strong>Profile</strong> tab: terrain, airspaces and obstacles. The pilot can drag a point's altitude or the cruise line there.</li>
+<li><strong>Forecast</strong> tab: wind, clouds and visibility at the time each point is passed.</li>
+<li><strong>Alternates</strong>: the ICAO codes entered for diversion airports give distance, heading, time and fuel.</li>
 </ul>
 
 <h2 id="sheet">4. The flight sheet</h2>
-<p>It opens after the calculation. Use its print button to print it; for a PDF, pick the “Microsoft Print to PDF” printer.</p>
+<p>It opens after the calculation. Its print button prints it; for a PDF, the pilot picks the “Microsoft Print to PDF” printer.</p>
 <figure><img src="img/en/sheet.png" alt="Flight sheet"><figcaption>Flight, fuel, navigation log, forecast, then airspaces and frequencies point by point.</figcaption></figure>
-<p>The fuel figure does not include taxi, climb, circuits or approach: keep a margin.</p>
+<p>The fuel figure does not include taxi, climb, circuits or approach: the pilot should keep a margin.</p>
 
 <h2 id="ifr">5. Planning an IFR flight</h2>
 <ol>
-<li>Tick <span class="b">IFR</span>, choose the aircraft, departure and arrival.</li>
-<li>In the <strong>IFR</strong> panel, choose runways, SID and STAR, or leave <em>Auto</em>. The suggested runway follows the METAR wind.</li>
-<li>Enter a flight level if you wish, then click the IFR route button or calculate the flight plan.</li>
+<li>The pilot ticks <span class="b">IFR</span> and chooses the aircraft, departure and arrival.</li>
+<li>In the <strong>IFR</strong> panel, the pilot chooses runways, SID and STAR, or leaves <em>Auto</em>. The suggested runway follows the METAR wind.</li>
+<li>The pilot enters a flight level if wanted, then clicks the IFR route button or calculates the flight plan.</li>
 </ol>
 <figure><img src="img/en/ifr.png" alt="Calculated IFR route"><figcaption>Paris-Charles-de-Gaulle (LFPG) – Nice (LFMN): SID, ATS routes, STAR and final.</figcaption></figure>
 <figure><img src="img/en/ifr-panel.png" alt="IFR panel"><figcaption>Bottom left, the IFR panel: AIRAC cycle of the data, runways, SID and STAR.</figcaption></figure>
@@ -88,39 +88,39 @@
 
 <h2 id="mixed">6. Mixed and military flights</h2>
 <h3>Switching between VFR and IFR</h3>
-<p>Right-click a point, in the list or on the map (or use <span class="b">VFR / IFR…</span>), then choose IFR or VFR from that point. You can set several switches, including on the departure airport.</p>
-<p>Example: IFR departure, VFR on the low-level network, IFR again for the arrival. Set IFR on the departure, VFR on the first visual point, then IFR on the point where you return to instruments.</p>
+<p>The pilot right-clicks a point, in the list or on the map (or uses <span class="b">VFR / IFR…</span>), then chooses IFR or VFR from that point. Several switches can be set, including on the departure airport.</p>
+<p>Example: IFR departure, VFR on the low-level network, IFR again for the arrival. The pilot sets IFR on the departure, VFR on the first visual point, then IFR on the point where the flight returns to instruments.</p>
 <ul>
 <li>The IFR part at departure (SID) and at arrival (STAR) is calculated automatically.</li>
-<li>An IFR part in the middle of the flight keeps the points you placed.</li>
+<li>An IFR part in the middle of the flight keeps the points placed by the pilot.</li>
 <li>IFR parts are drawn in violet on the map.</li>
 </ul>
 <h3>Military flight</h3>
-<p>Tick <span class="b">Military</span> (or choose the Rafale): the flight plan calculation adds a track that follows the French low-level network (RTBA) between your points. The track is approximate and activation times are not taken into account. Aircraft that allow it offer <strong>external tanks</strong>, counted full; their drag and weight are not counted.</p>
+<p>When <span class="b">Military</span> is ticked (or the Rafale chosen), the flight plan calculation adds a track that follows the French low-level network (RTBA) between the entered points. The track is approximate and activation times are not taken into account. Aircraft that allow it offer <strong>external tanks</strong>, counted full; their drag and weight are not counted.</p>
 <figure><img src="img/en/mixed.png" alt="Mixed flight on the RTBA"><figcaption>IFR departure from Saint-Dizier, VFR on the RTBA, then IFR to Clermont-Ferrand.</figcaption></figure>
 
 <h2 id="map">7. Map and weather</h2>
 <ul>
-<li>Hover over an airspace outline to see its type, class, limits and what it requires.</li>
-<li>Hover over an airport for its weather and VFR procedures.</li>
+<li>Hovering over an airspace outline shows its type, class, limits and what it requires.</li>
+<li>Hovering over an airport shows its weather and VFR procedures.</li>
 <li>The filters in <span class="b">Settings</span> choose which airports, airspaces and navaids are shown.</li>
 <li>Weather on the map (in <span class="b">Settings</span>): precipitation radar, clouds and SIGMETs. This is real-world weather, which may differ from the simulator's.</li>
 </ul>
 
 <h2 id="msfs">8. With MSFS</h2>
 <ul>
-<li><strong>Send the flight plan</strong>: <span class="b">Save .pln</span> creates a file to load in MSFS, with altitudes and notes.</li>
-<li><strong>Reopen a plan</strong>: <span class="b">Open .pln</span> or <span class="b">MSFS plans…</span>.</li>
+<li><strong>Sending the flight plan</strong>: <span class="b">Save .pln</span> creates a file to load in MSFS, with altitudes and notes.</li>
+<li><strong>Reopening a plan</strong>: <span class="b">Open .pln</span> or <span class="b">MSFS plans…</span>.</li>
 <li><strong>Aircraft tracking</strong>: when MSFS is running, the aircraft is shown on the map. It needs <code>SimConnect.dll</code> (MSFS SDK, or copied next to <code>MSFSRhumb.exe</code>).</li>
 </ul>
 
 <h2 id="data">9. Data and updates</h2>
 <h3>SIA IFR data (France), every 28 days</h3>
 <ol>
-<li>Open <span class="b">Settings → IFR navigation data</span> and click <span class="b">Open the SIA download page</span> (<a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">“Données AIM” page</a>, in French).</li>
-<li>Add <strong>Données aéronautiques XML AIRAC</strong> for the current cycle to the basket. It is free; the site may ask for an account.</li>
-<li>Complete the order and download the zip file.</li>
-<li>Click <span class="b">Load the AIRAC data (SIA)…</span> and pick the zip, without extracting it.</li>
+<li>The user opens <span class="b">Settings → IFR navigation data</span> and clicks <span class="b">Open the SIA download page</span> (<a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">“Données AIM” page</a>, in French).</li>
+<li>The user adds <strong>Données aéronautiques XML AIRAC</strong> for the current cycle to the basket. It is free; the site may ask for an account.</li>
+<li>The user completes the order and downloads the zip file.</li>
+<li>The user clicks <span class="b">Load the AIRAC data (SIA)…</span> and picks the zip, without extracting it.</li>
 </ol>
 <figure class="narrow"><img src="img/en/data.png" alt="IFR navigation data group"></figure>
 <p>The loaded cycle is shown at the top of the IFR panel, and is flagged as out of date when it must be replaced.</p>
@@ -131,12 +131,12 @@
 
 <h2 id="trouble">10. Troubleshooting</h2>
 <table>
-<tr><th>What you see</th><th>What to do</th></tr>
-<tr><td>Terrain unavailable (error 429)</td><td>The elevation service limits the number of requests: try again later.</td></tr>
-<tr><td>No SID or STAR</td><td>Read them from MSFS (section 9). Some airports have none.</td></tr>
-<tr><td>Foreign airport not found in IFR</td><td>The SIA only covers France: read the ATS routes and SIDs/STARs from MSFS.</td></tr>
-<tr><td>No airspaces</td><td>Check the OpenAIP key and the country field, then reload.</td></tr>
-<tr><td>The aircraft is not shown</td><td>Check that MSFS is running and <code>SimConnect.dll</code> is available.</td></tr>
+<tr><th>Symptom</th><th>What to do</th></tr>
+<tr><td>Terrain unavailable (error 429)</td><td>The elevation service limits the number of requests: the user can try again later.</td></tr>
+<tr><td>No SID or STAR</td><td>They are read from MSFS (section 9). Some airports have none.</td></tr>
+<tr><td>Foreign airport not found in IFR</td><td>The SIA only covers France: the ATS routes and SIDs/STARs must be read from MSFS.</td></tr>
+<tr><td>No airspaces</td><td>The user checks the OpenAIP key and the country field, then reloads.</td></tr>
+<tr><td>The aircraft is not shown</td><td>The user checks that MSFS is running and <code>SimConnect.dll</code> is available.</td></tr>
 </table>
 <p>Data sources: SIA, OurAirports, OpenAIP, aviationweather.gov, Open-Meteo, OpenStreetMap contributors, Esri / CARTO, Microsoft Flight Simulator.</p>
 </body>

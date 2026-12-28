@@ -9,7 +9,7 @@
 <body>
 <h1>MSFS Rhumb — Guide utilisateur</h1>
 <p>Préparer une navigation VFR, IFR ou militaire pour Microsoft Flight Simulator. <a href="guide.en.html">English version</a></p>
-<p class="warn"><strong>Pour la simulation uniquement.</strong> MSFS Rhumb ne remplace ni l'AIP, ni les NOTAM, ni la météo officielle. Ne l'utilise pas pour un vol réel.</p>
+<p class="warn"><strong>Pour la simulation uniquement.</strong> MSFS Rhumb ne remplace ni l'AIP, ni les NOTAM, ni la météo officielle. Il ne doit pas servir à un vol réel.</p>
 
 <nav>
 <ol>
@@ -28,7 +28,7 @@
 
 <h2 id="demarrer">1. Démarrer</h2>
 <ul>
-<li>Installe MSFS Rhumb avec <code>MSFS-Rhumb-Setup-x.y.z.exe</code>. Aucun autre logiciel n'est nécessaire.</li>
+<li>L'utilisateur installe MSFS Rhumb avec <code>MSFS-Rhumb-Setup-x.y.z.exe</code>. Aucun autre logiciel n'est nécessaire.</li>
 <li>La langue (français ou anglais) se choisit dans <span class="b">Paramètres → LANGUE / LANGUAGE</span> ; elle s'applique au redémarrage.</li>
 <li>Des clés facultatives se saisissent dans <span class="b">Paramètres → Sources de données, mises à jour et clés</span> : OpenAIP (espaces aériens), CARTO (fonds de carte), ICAO API Data Service (NOTAM dans l'application).</li>
 <li><kbd>F1</kbd> ou le bouton <span class="b">Guide utilisateur</span>, en haut de la colonne de gauche, ouvre ce guide.</li>
@@ -39,7 +39,7 @@
 <table>
 <tr><th>Zone</th><th>Contenu</th></tr>
 <tr><td>Colonne de gauche</td><td><strong>Commun</strong> : type de vol, appareil, route, croisière, heure de départ, dégagements, calcul du plan de vol. <strong>IFR</strong> : pistes, SID, STAR, calcul de la route IFR. <strong>Paramètres</strong> : conditions, fond de carte, météo, filtres, données. Chaque partie se replie.</td></tr>
-<tr><td>Carte</td><td>Terrains, espaces aériens, balises et ta route. Molette pour zoomer, glisser pour déplacer.</td></tr>
+<tr><td>Carte</td><td>Terrains, espaces aériens, balises et la route préparée. Molette pour zoomer, glisser pour déplacer.</td></tr>
 <tr><td>Boutons en haut à droite</td><td>Infos en direct, Glossaire (les sigles expliqués), Cartes VAC.</td></tr>
 <tr><td>Onglets du bas</td><td>Log de navigation, prévisions, METAR / TAF, NOTAM, profil vertical.</td></tr>
 </table>
@@ -47,37 +47,37 @@
 <h2 id="vfr">3. Préparer un vol VFR</h2>
 <h3>Départ, arrivée et appareil</h3>
 <ol>
-<li>Coche <span class="b">VFR</span>.</li>
-<li>Choisis l'<strong>appareil</strong>. <span class="b">Gérer…</span> permet de créer ou modifier ses vitesses, sa consommation et son carburant.</li>
-<li>Saisis le <strong>départ</strong> et l'<strong>arrivée</strong> (code OACI ou ville).</li>
-<li>Indique l'altitude de croisière et, si tu veux des prévisions, la date et l'heure de départ (UTC).</li>
+<li>Le pilote coche <span class="b">VFR</span>.</li>
+<li>Il choisit l'<strong>appareil</strong>. <span class="b">Gérer…</span> permet de créer ou modifier ses vitesses, sa consommation et son carburant.</li>
+<li>Il saisit le <strong>départ</strong> et l'<strong>arrivée</strong> (code OACI ou ville).</li>
+<li>Il indique l'altitude de croisière et, pour obtenir des prévisions, la date et l'heure de départ (UTC).</li>
 </ol>
 <h3>La route</h3>
 <ul>
 <li>Un clic sur la carte ajoute un point tournant ; un clic sur un terrain ajoute le terrain.</li>
-<li>Glisse un point pour le déplacer. Clique sur un point pour le retirer.</li>
+<li>Un point se déplace en le faisant glisser. Un clic sur un point le retire.</li>
 <li>Dans la liste : <span class="b">↑</span> <span class="b">↓</span> changent l'ordre, <span class="b">Inverser</span> retourne la route, <span class="b">Effacer</span> la vide. La colonne Alt donne une altitude à un point.</li>
 <li>Les <strong>notes</strong> d'un point (repères, fréquences) sont reprises sur la feuille de route.</li>
 </ul>
 <h3>Calculer</h3>
-<p>Clique sur <span class="b">Calculer le plan de vol et la feuille de route</span>. La section <strong>Vérification de la route</strong> signale les zones interdites ou réglementées à ton altitude, le relief proche et le carburant insuffisant.</p>
+<p>Le pilote clique sur <span class="b">Calculer le plan de vol et la feuille de route</span>. La section <strong>Vérification de la route</strong> signale les zones interdites ou réglementées à l'altitude prévue, le relief proche et le carburant insuffisant.</p>
 <h3>Profil, prévisions, dégagements</h3>
 <ul>
-<li>Onglet <strong>Profil</strong> : relief, zones et obstacles. Tu peux y glisser l'altitude d'un point ou le trait de croisière.</li>
+<li>Onglet <strong>Profil</strong> : relief, zones et obstacles. Le pilote peut y faire glisser l'altitude d'un point ou le trait de croisière.</li>
 <li>Onglet <strong>Prévisions</strong> : vent, nuages, visibilité à l'heure de passage sur chaque point.</li>
-<li><strong>Dégagement</strong> : saisis les codes OACI de détournement pour avoir distance, cap, temps et carburant.</li>
+<li><strong>Dégagement</strong> : les codes OACI des terrains de détournement saisis donnent distance, cap, temps et carburant.</li>
 </ul>
 
 <h2 id="feuille">4. La feuille de route</h2>
-<p>Elle s'ouvre après le calcul. <span class="b">Imprimer / PDF…</span> l'imprime ; pour un PDF, choisis l'imprimante « Microsoft Print to PDF ».</p>
+<p>Elle s'ouvre après le calcul. <span class="b">Imprimer / PDF…</span> l'imprime ; pour un PDF, il faut choisir l'imprimante « Microsoft Print to PDF ».</p>
 <figure><img src="img/fr/sheet.png" alt="Feuille de route"><figcaption>Vol, carburant, log de navigation, prévisions, puis les zones et fréquences point par point.</figcaption></figure>
-<p>Le carburant ne compte ni le roulage, ni la montée, ni les tours de piste, ni l'approche : garde une marge.</p>
+<p>Le carburant ne compte ni le roulage, ni la montée, ni les tours de piste, ni l'approche : le pilote doit garder une marge.</p>
 
 <h2 id="ifr">5. Préparer un vol IFR</h2>
 <ol>
-<li>Coche <span class="b">IFR</span>, choisis l'appareil, le départ et l'arrivée.</li>
-<li>Dans le panneau <strong>IFR</strong>, choisis les pistes, la SID et la STAR, ou laisse <em>Auto</em>. La piste conseillée vient du vent du METAR.</li>
-<li>Indique au besoin un niveau de vol (FL), puis clique sur <span class="b">Calculer la route IFR</span> ou sur le calcul du plan de vol.</li>
+<li>Le pilote coche <span class="b">IFR</span>, puis choisit l'appareil, le départ et l'arrivée.</li>
+<li>Dans le panneau <strong>IFR</strong>, il choisit les pistes, la SID et la STAR, ou laisse <em>Auto</em>. La piste conseillée vient du vent du METAR.</li>
+<li>Il indique au besoin un niveau de vol (FL), puis clique sur <span class="b">Calculer la route IFR</span> ou sur le calcul du plan de vol.</li>
 </ol>
 <figure><img src="img/fr/ifr.png" alt="Route IFR calculée"><figcaption>Paris-Charles-de-Gaulle (LFPG) – Nice (LFMN) : SID, routes ATS, STAR et finale.</figcaption></figure>
 <figure><img src="img/fr/ifr-panel.png" alt="Panneau IFR"><figcaption>En bas à gauche, le panneau IFR : cycle AIRAC des données, pistes, SID et STAR.</figcaption></figure>
@@ -88,21 +88,21 @@
 
 <h2 id="mixte">6. Vols mixtes et militaires</h2>
 <h3>Passer de VFR à IFR, ou l'inverse</h3>
-<p>Fais un clic droit sur un point, dans la liste ou sur la carte (ou utilise <span class="b">VFR / IFR…</span>), puis choisis <em>IFR à partir de ce point</em> ou <em>VFR à partir de ce point</em>. Tu peux poser plusieurs bascules, départ compris.</p>
-<p>Exemple : départ en IFR, VFR sur le RTBA, retour en IFR pour l'arrivée. Pose « IFR » sur le départ, « VFR » sur le premier point à vue, puis « IFR » sur le point du retour.</p>
+<p>Le pilote fait un clic droit sur un point, dans la liste ou sur la carte (ou utilise <span class="b">VFR / IFR…</span>), puis choisit <em>IFR à partir de ce point</em> ou <em>VFR à partir de ce point</em>. Il peut poser plusieurs bascules, départ compris.</p>
+<p>Exemple : départ en IFR, VFR sur le RTBA, retour en IFR pour l'arrivée. Le pilote pose « IFR » sur le départ, « VFR » sur le premier point à vue, puis « IFR » sur le point du retour.</p>
 <ul>
 <li>La partie IFR du départ (SID) et celle de l'arrivée (STAR) sont calculées automatiquement.</li>
-<li>Une partie IFR située au milieu du vol garde les points que tu as placés.</li>
+<li>Une partie IFR située au milieu du vol garde les points placés par le pilote.</li>
 <li>Sur la carte, les parties IFR sont en violet.</li>
 </ul>
 <h3>Vol militaire</h3>
-<p>Coche <span class="b">Militaire</span> (ou choisis le Rafale) : le calcul du plan de vol ajoute un trajet qui suit le réseau RTBA entre tes points. Le tracé est approché et les horaires d'activation ne sont pas pris en compte. Les appareils qui en ont la possibilité proposent des <strong>bidons</strong>, comptés pleins ; leur traînée et leur masse ne sont pas comptées.</p>
+<p>Lorsque <span class="b">Militaire</span> est coché (ou le Rafale choisi), le calcul du plan de vol ajoute un trajet qui suit le réseau RTBA entre les points saisis. Le tracé est approché et les horaires d'activation ne sont pas pris en compte. Les appareils qui en ont la possibilité proposent des <strong>bidons</strong>, comptés pleins ; leur traînée et leur masse ne sont pas comptées.</p>
 <figure><img src="img/fr/mixed.png" alt="Vol mixte sur le RTBA"><figcaption>Départ IFR de Saint-Dizier, VFR sur le RTBA, puis IFR vers Clermont-Ferrand.</figcaption></figure>
 
 <h2 id="carte">7. La carte et la météo</h2>
 <ul>
-<li>Survole le contour d'une zone pour voir son type, sa classe, ses limites et ce qu'elle impose.</li>
-<li>Survole un terrain pour sa météo et ses procédures VFR.</li>
+<li>Le survol du contour d'une zone affiche son type, sa classe, ses limites et ce qu'elle impose.</li>
+<li>Le survol d'un terrain affiche sa météo et ses procédures VFR.</li>
 <li><span class="b">Paramètres → Filtres</span> règle les terrains, espaces et balises affichés.</li>
 <li><span class="b">Paramètres → Météo sur la carte</span> : radar de précipitations, nuages et SIGMET. C'est la météo réelle, qui peut différer de celle du simulateur.</li>
 </ul>
@@ -117,10 +117,10 @@
 <h2 id="donnees">9. Données et mises à jour</h2>
 <h3>Données IFR du SIA (France), tous les 28 jours</h3>
 <ol>
-<li>Ouvre <span class="b">Paramètres → Données de navigation IFR</span> et clique sur <span class="b">Ouvrir la page de téléchargement du SIA</span> (<a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">page « Données AIM »</a>).</li>
-<li>Ajoute au panier <strong>Données aéronautiques XML AIRAC</strong> du cycle en vigueur. C'est gratuit ; le site peut demander un compte.</li>
-<li>Termine la commande et télécharge le fichier zip.</li>
-<li>Clique sur <span class="b">Charger les données AIRAC (SIA)…</span> et choisis le zip, sans le décompresser.</li>
+<li>L'utilisateur ouvre <span class="b">Paramètres → Données de navigation IFR</span> et clique sur <span class="b">Ouvrir la page de téléchargement du SIA</span> (<a href="https://www.sia.aviation-civile.gouv.fr/produits-numeriques-en-libre-disposition/les-bases-de-donnees-sia.html">page « Données AIM »</a>).</li>
+<li>Il ajoute au panier <strong>Données aéronautiques XML AIRAC</strong> du cycle en vigueur. C'est gratuit ; le site peut demander un compte.</li>
+<li>Il termine la commande et télécharge le fichier zip.</li>
+<li>Il clique sur <span class="b">Charger les données AIRAC (SIA)…</span> et choisit le zip, sans le décompresser.</li>
 </ol>
 <figure class="narrow"><img src="img/fr/data.png" alt="Groupe des données de navigation IFR"></figure>
 <p>Le cycle chargé s'affiche en haut du panneau IFR, avec la mention « PÉRIMÉ » quand il faut le remplacer.</p>
@@ -131,12 +131,12 @@
 
 <h2 id="depannage">10. En cas de problème</h2>
 <table>
-<tr><th>Ce que tu vois</th><th>Que faire</th></tr>
-<tr><td>Relief indisponible (erreur 429)</td><td>Le service de relief limite le nombre de demandes : réessaie plus tard.</td></tr>
-<tr><td>Pas de SID ou de STAR</td><td>Lis-les dans MSFS (section 9). Certains terrains n'en ont pas.</td></tr>
-<tr><td>Terrain étranger introuvable en IFR</td><td>Le SIA ne couvre que la France : lis les routes ATS et les SID/STAR dans MSFS.</td></tr>
-<tr><td>Pas d'espaces aériens</td><td>Vérifie la clé OpenAIP et le champ « Pays », puis <em>Recharger</em>.</td></tr>
-<tr><td>L'avion ne s'affiche pas</td><td>Vérifie que MSFS est lancé et que <code>SimConnect.dll</code> est disponible.</td></tr>
+<tr><th>Symptôme</th><th>Que faire</th></tr>
+<tr><td>Relief indisponible (erreur 429)</td><td>Le service de relief limite le nombre de demandes : l'utilisateur peut réessayer plus tard.</td></tr>
+<tr><td>Pas de SID ou de STAR</td><td>Ils se lisent dans MSFS (section 9). Certains terrains n'en ont pas.</td></tr>
+<tr><td>Terrain étranger introuvable en IFR</td><td>Le SIA ne couvre que la France : les routes ATS et les SID/STAR doivent être lues dans MSFS.</td></tr>
+<tr><td>Pas d'espaces aériens</td><td>L'utilisateur vérifie la clé OpenAIP et le champ « Pays », puis clique sur <em>Recharger</em>.</td></tr>
+<tr><td>L'avion ne s'affiche pas</td><td>L'utilisateur vérifie que MSFS est lancé et que <code>SimConnect.dll</code> est disponible.</td></tr>
 </table>
 <p>Sources des données : SIA, OurAirports, OpenAIP, aviationweather.gov, Open-Meteo, contributeurs OpenStreetMap, Esri / CARTO, Microsoft Flight Simulator.</p>
 </body>
