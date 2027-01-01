@@ -1411,4 +1411,10 @@
   <data name="FlightSheetBuilder_Vol" xml:space="preserve"><value>Vol</value></data>
   <data name="Ui_Vent_observe_sur_la_carte" xml:space="preserve"><value>Vent observé (METAR) sur la carte</value></data>
   <data name="Ui_Legende_du_vent" xml:space="preserve"><value>Flèche : où va le vent ; chiffres en nœuds (G = rafales, VRB = direction variable). Cercle : nuages (vide = dégagé, quarts = de plus en plus couvert, plein = couvert, croix = ciel invisible, barre = non indiqué), couleur de la catégorie de vol. Zoomer si rien ne s'affiche.</value></data>
+  <data name="Ui_Vent_en_altitude" xml:space="preserve"><value>Vent en altitude (modèle GFS)</value></data>
+  <data name="Ui_Legende_vent_altitude" xml:space="preserve"><value>Flèches violettes : vent prévu au niveau de pression choisi (FL approché), vitesse en nœuds, à l'heure de départ (sinon maintenant). Prévision de modèle, indicative.</value></data>
+  <data name="Ui_Animer_le_vent" xml:space="preserve"><value>Animer les flèches de vent</value></data>
+  <data name="Aloft_indisponible" xml:space="preserve"><value>Vent en altitude indisponible : {0}</value></data>
+  <data name="Aloft_pas_de_valeur" xml:space="preserve"><value>pas de valeur à cette heure</value></data>
+  <data name="Aloft_Modele_GFS" xml:space="preserve"><value>Prévision GFS (Open-Meteo) pour le {0} UTC</value></data>
 </root>

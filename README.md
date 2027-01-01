@@ -28,6 +28,7 @@ Guide illustré : [français](docs/guide.fr.html) · [English](docs/guide.en.htm
 - **Terrains du monde** (48 000 terrains OurAirports, téléchargés une fois puis gardés en cache 7 jours, bouton « Actualiser » dans Données) : filtres par taille, service régulier, code IATA, piste en dur et longueur minimale, pays ou continent, couloir autour de la route. L'affichage se répartit selon le zoom (les plus importants d'abord, 800 au plus à l'écran) ; une **recherche** par code OACI/IATA, nom ou ville centre la carte et ajoute le terrain à la route.
 - **Terrains** : fiche au survol (météo en clair, procédures VFR), pastilles météo (VFR, MVFR, IFR, LIFR), METAR et TAF traduits en français.
 - **Vent observé sur la carte** : à chaque station METAR, flèche (où va le vent), vitesse et rafales en nœuds, cercle rempli selon la couverture nuageuse, couleur de la catégorie de vol.
+- **Vent en altitude** : grille de flèches (modèle GFS via Open-Meteo) au niveau de pression choisi, et animation facultative des flèches.
 
 ### Préparer une route
 

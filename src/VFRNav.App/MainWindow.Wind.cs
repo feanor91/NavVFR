@@ -44,6 +44,7 @@ public partial class MainWindow
         }
         _windLayer.Features = _windStations.SelectMany(WindFeatures).ToList();
         _windLayer.DataHasChanged();
+        UpdateWindStreaks();
     }
 
     private IEnumerable<IFeature> WindFeatures(Airport a)

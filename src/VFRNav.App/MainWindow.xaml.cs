@@ -68,6 +68,7 @@ public partial class MainWindow : Window
         _loadingParams = true;
         InitAircraft();
         InitWeatherLayers();
+        InitWindAloft();
         InitSigmet();
         VarBox.Text = Fmt(_settings.VariationEast);
         WdirBox.Text = Fmt(_settings.WindDir);
@@ -139,6 +140,8 @@ public partial class MainWindow : Window
         map.Layers.Add(_routeLayer);
         map.Layers.Add(_legLabelLayer);
         map.Layers.Add(_airportLayer);
+        _aloftLayer.Style = null;
+        map.Layers.Add(_aloftLayer);
         _windLayer.Style = null;
         map.Layers.Add(_windLayer);
         map.Layers.Add(_waypointLayer);
@@ -191,6 +194,9 @@ public partial class MainWindow : Window
         _settings.AutoVariation = AutoVarCheck.IsChecked == true;
         _settings.WxDots = WxDotsCheck.IsChecked == true;
         _settings.ShowWind = WindCheck.IsChecked == true;
+        _settings.ShowWindAloft = AloftCheck.IsChecked == true;
+        _settings.AnimateWind = WindAnimCheck.IsChecked == true;
+        if (AloftLevelBox.SelectedItem is VFRNav.Core.Weather.AloftLevel aloft) _settings.WindAloftHpa = aloft.Hpa;
         _settings.ShowVor = NavVorCheck.IsChecked == true;
         _settings.ShowNdb = NavNdbCheck.IsChecked == true;
         _settings.ShowReportingPoints = ReportCheck.IsChecked == true;
@@ -1383,7 +1389,12 @@ public partial class MainWindow
         var vp = MapControl.Map.Navigator.Viewport;
         // La taille compte aussi : agrandir la fenêtre découvre de nouveaux terrains sans déplacer la carte.
         var view = (Math.Round(vp.CenterX), Math.Round(vp.CenterY), Math.Round(vp.Resolution, 2), Math.Round(vp.Width), Math.Round(vp.Height));
-        if (view != _lastView) { _lastView = view; _wxDirty = true; UpdateRangeView(); if (_airports.Count > 0) ApplyAirportFilter(); return; }
+        if (view != _lastView) { _lastView = view; _wxDirty = true; _aloftDirty = true; UpdateRangeView(); if (_airports.Count > 0) ApplyAirportFilter(); return; }
+        if (_aloftDirty && !_aloftBusy)
+        {
+            _aloftDirty = false;
+            _ = RefreshWindAloftAsync();
+        }
         if (_wxDirty && !_wxBusy && (WxDotsCheck.IsChecked == true || WindCheck.IsChecked == true) && _airports.Count > 0)
         {
             _wxDirty = false;

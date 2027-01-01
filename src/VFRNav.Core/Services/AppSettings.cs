@@ -36,6 +36,9 @@ public sealed class AppSettings
     /// <summary>Terrains colorés selon la catégorie de vol de leur METAR.</summary>
     public bool WxDots { get; set; } = true;
     public bool ShowWind { get; set; } = true;
+    public bool ShowWindAloft { get; set; }
+    public int WindAloftHpa { get; set; } = 850;
+    public bool AnimateWind { get; set; }
     public bool ShowVor { get; set; } = true;
     public bool ShowNdb { get; set; } = true;
     /// <summary>Points de report VFR (triangles jaunes) affichés sur la carte.</summary>

@@ -20,6 +20,18 @@ public static class WindIcons
         canvas.DrawPath(path, line);
     });
 
+    /// <summary>Flèche violette du vent en altitude, centrée sur son point.</summary>
+    public static string AloftArrow { get; } = Render(128, canvas =>
+    {
+        using var path = new SKPath();
+        path.MoveTo(64, 88); path.LineTo(64, 40);
+        path.MoveTo(56, 52); path.LineTo(64, 39); path.LineTo(72, 52);
+        using var halo = Stroke(SKColors.White, 8);
+        using var line = Stroke(new SKColor(110, 50, 190), 4);
+        canvas.DrawPath(path, halo);
+        canvas.DrawPath(path, line);
+    });
+
     /// <summary>Cercle de la station : 1/4 (peu), 1/2 (épars), 3/4 (fragmenté), plein (couvert), croix (ciel invisible), barre (inconnu).</summary>
     public static string Station(SkyCover sky, SKColor color)
     {

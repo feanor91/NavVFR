@@ -228,6 +228,13 @@
                 </Expander>
                 <Expander x:Name="G_Weather" Style="{StaticResource Group}" Header="{local:Tr Ui_METEO_SUR_LA_CARTE}">
                 <StackPanel Margin="4,2,0,4">
+                <CheckBox x:Name="WindCheck" Content="{local:Tr Ui_Vent_observe_sur_la_carte}" Foreground="#E8EEFC" Click="Wind_Click"
+                          ToolTip="{local:Tr Ui_Legende_du_vent}"/>
+                <CheckBox x:Name="AloftCheck" Content="{local:Tr Ui_Vent_en_altitude}" Foreground="#E8EEFC" Margin="0,4,0,0" Click="Aloft_Click"
+                          ToolTip="{local:Tr Ui_Legende_vent_altitude}"/>
+                <ComboBox x:Name="AloftLevelBox" Margin="18,3,0,0" Width="160" HorizontalAlignment="Left" SelectionChanged="AloftLevel_Changed"/>
+                <TextBlock x:Name="AloftInfo" Style="{StaticResource Label}" Margin="18,2,0,0" TextWrapping="Wrap"/>
+                <CheckBox x:Name="WindAnimCheck" Content="{local:Tr Ui_Animer_le_vent}" Foreground="#E8EEFC" Margin="0,4,0,8" Click="WindAnim_Click"/>
                 <CheckBox x:Name="RadarCheck" Content="{local:Tr Ui_Radar_de_precipitations_temps_reel}" Foreground="#E8EEFC" Click="WeatherLayer_Click"
                           ToolTip="{local:Tr Ui_Pluie_averses_et_neige_mesurees}"/>
                 <DockPanel Margin="18,2,0,4">
@@ -277,9 +284,6 @@
                 <Expander x:Name="G_Airports" Style="{StaticResource Group}" Header="{local:Tr Ui_FILTRES_TERRAINS}">
                 <StackPanel Margin="4,2,0,4">
                 <CheckBox x:Name="WxDotsCheck" Content="{local:Tr Ui_Pastilles_meteo_couleur_categorie_de}" Foreground="#E8EEFC" Margin="0,8,0,0" Click="WxDots_Click"/>
-                <CheckBox x:Name="WindCheck" Content="{local:Tr Ui_Vent_observe_sur_la_carte}" Foreground="#E8EEFC" Margin="0,4,0,0" Click="Wind_Click"/>
-                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
-                           Text="{local:Tr Ui_Legende_du_vent}"/>
                 <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
                            Text="{local:Tr Ui_Vert_VFR_bleu_MVFR_rouge}"/>
 
@@ -394,6 +398,7 @@
         <Grid Grid.Column="1" x:Name="Workspace">
             <Grid x:Name="MapHost">
                 <mapsui:MapControl x:Name="MapControl"/>
+                <local:WindOverlay x:Name="WindStreaks"/>
                 <Line x:Name="TipLeader" Visibility="Collapsed" IsHitTestVisible="False" Stroke="#1D4A8A" StrokeThickness="2"
                       HorizontalAlignment="Left" VerticalAlignment="Top"/>
                 <Border x:Name="MapTip" Visibility="Collapsed" IsHitTestVisible="False" HorizontalAlignment="Left" VerticalAlignment="Top"
