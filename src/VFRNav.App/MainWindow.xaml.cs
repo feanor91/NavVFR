@@ -39,7 +39,7 @@ public partial class MainWindow : Window
     private readonly Dictionary<string, (string? Category, double? VisibilityM)> _wx = new(StringComparer.OrdinalIgnoreCase);
     private List<ProjectedZone> _projected = [];
     private readonly System.Windows.Threading.DispatcherTimer _viewTimer = new() { Interval = TimeSpan.FromMilliseconds(900) };
-    private (double X, double Y, double Resolution) _lastView;
+    private (double X, double Y, double Resolution, double Width, double Height) _lastView;
     private bool _wxDirty = true;
     private bool _wxBusy;
     private IReadOnlyList<Airspace> _shownAirspaces = [];
@@ -76,6 +76,7 @@ public partial class MainWindow : Window
         VacBox.Text = _settings.VacFolder.Length > 0 ? _settings.VacFolder : _settings.StormAtcPath; // ancien réglage repris tant que le nouveau est vide
         AutoVarCheck.IsChecked = _settings.AutoVariation;
         WxDotsCheck.IsChecked = _settings.WxDots;
+        WindCheck.IsChecked = _settings.ShowWind;
         NavVorCheck.IsChecked = _settings.ShowVor;
         NavNdbCheck.IsChecked = _settings.ShowNdb;
         ReportCheck.IsChecked = _settings.ShowReportingPoints;
@@ -138,6 +139,8 @@ public partial class MainWindow : Window
         map.Layers.Add(_routeLayer);
         map.Layers.Add(_legLabelLayer);
         map.Layers.Add(_airportLayer);
+        _windLayer.Style = null;
+        map.Layers.Add(_windLayer);
         map.Layers.Add(_waypointLayer);
         map.Layers.Add(_aircraftLayer);
         map.Tapped += OnMapTapped;
@@ -187,6 +190,7 @@ public partial class MainWindow : Window
         _settings.StormAtcPath = "";
         _settings.AutoVariation = AutoVarCheck.IsChecked == true;
         _settings.WxDots = WxDotsCheck.IsChecked == true;
+        _settings.ShowWind = WindCheck.IsChecked == true;
         _settings.ShowVor = NavVorCheck.IsChecked == true;
         _settings.ShowNdb = NavNdbCheck.IsChecked == true;
         _settings.ShowReportingPoints = ReportCheck.IsChecked == true;
@@ -1270,7 +1274,7 @@ public partial class MainWindow
     {
         Airport? best = null;
         double bestDistance = AirportHoverPx;
-        foreach (var a in _shownAirports)
+        foreach (var a in _shownAirports.Concat(_windStations))
         {
             double d = Distance(pos, ToScreen(a.Lon, a.Lat));
             if (d <= bestDistance) { bestDistance = d; best = a; }
@@ -1377,9 +1381,10 @@ public partial class MainWindow
     private void ViewTick()
     {
         var vp = MapControl.Map.Navigator.Viewport;
-        var view = (Math.Round(vp.CenterX), Math.Round(vp.CenterY), Math.Round(vp.Resolution, 2));
+        // La taille compte aussi : agrandir la fenêtre découvre de nouveaux terrains sans déplacer la carte.
+        var view = (Math.Round(vp.CenterX), Math.Round(vp.CenterY), Math.Round(vp.Resolution, 2), Math.Round(vp.Width), Math.Round(vp.Height));
         if (view != _lastView) { _lastView = view; _wxDirty = true; UpdateRangeView(); if (_airports.Count > 0) ApplyAirportFilter(); return; }
-        if (_wxDirty && !_wxBusy && WxDotsCheck.IsChecked == true && _airports.Count > 0)
+        if (_wxDirty && !_wxBusy && (WxDotsCheck.IsChecked == true || WindCheck.IsChecked == true) && _airports.Count > 0)
         {
             _wxDirty = false;
             _ = RefreshWeatherDotsAsync();
@@ -1392,15 +1397,27 @@ public partial class MainWindow
         if (extent is null) return;
         (double minLon, double minLat) = SphericalMercator.ToLonLat(extent.MinX, extent.MinY);
         (double maxLon, double maxLat) = SphericalMercator.ToLonLat(extent.MaxX, extent.MaxY);
-        if (maxLat - minLat > 9 || maxLon - minLon > 14) return; // trop dézoomé : une région trop grande pour un seul appel
+        // Une grande région est demandée en plusieurs morceaux (9 au plus) ; au-delà, on est trop dézoomé.
+        int rows = (int)Math.Ceiling((maxLat - minLat) / 9), columns = (int)Math.Ceiling((maxLon - minLon) / 14);
+        if (rows > 3 || columns > 3) return;
 
         _wxBusy = true;
         try
         {
             _weatherService ??= new WeatherService(_http);
-            string raw = await _weatherService.GetMetarsInBoxAsync(minLat, minLon, maxLat, maxLon);
-            foreach (var report in WeatherDecoder.DecodeMetars(raw))
-                if (report.Station.Length > 0) _wx[report.Station] = (report.Category, report.VisibilityM);
+            double latStep = (maxLat - minLat) / Math.Max(1, rows), lonStep = (maxLon - minLon) / Math.Max(1, columns);
+            for (int r = 0; r < rows; r++)
+                for (int c = 0; c < columns; c++)
+                {
+                    string raw = await _weatherService.GetMetarsInBoxAsync(
+                        minLat + r * latStep, minLon + c * lonStep, minLat + (r + 1) * latStep, minLon + (c + 1) * lonStep);
+                    foreach (var report in WeatherDecoder.DecodeMetars(raw))
+                        if (report.Station.Length > 0)
+                        {
+                            _wx[report.Station] = (report.Category, report.VisibilityM);
+                            _stationWeather[report.Station] = StationWind.Parse(report.Raw);
+                        }
+                }
             ApplyAirportFilter();
         }
         catch (Exception ex) when (ex is HttpRequestException or TaskCanceledException)

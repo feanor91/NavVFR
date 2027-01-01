@@ -277,6 +277,9 @@
                 <Expander x:Name="G_Airports" Style="{StaticResource Group}" Header="{local:Tr Ui_FILTRES_TERRAINS}">
                 <StackPanel Margin="4,2,0,4">
                 <CheckBox x:Name="WxDotsCheck" Content="{local:Tr Ui_Pastilles_meteo_couleur_categorie_de}" Foreground="#E8EEFC" Margin="0,8,0,0" Click="WxDots_Click"/>
+                <CheckBox x:Name="WindCheck" Content="{local:Tr Ui_Vent_observe_sur_la_carte}" Foreground="#E8EEFC" Margin="0,4,0,0" Click="Wind_Click"/>
+                <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
+                           Text="{local:Tr Ui_Legende_du_vent}"/>
                 <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap"
                            Text="{local:Tr Ui_Vert_VFR_bleu_MVFR_rouge}"/>
 

@@ -27,6 +27,7 @@ Illustrated guide: [English](docs/guide.en.html) · [français](docs/guide.fr.ht
 - **Glossary** of 110 abbreviations from charts, weather and the application, with search.
 - **World airports** (48,000 OurAirports airports, downloaded once then cached for 7 days, "Refresh" button in Data): filters by size, scheduled service, IATA code, paved runway and minimum length, country or continent, corridor around the route. The display is spread out according to zoom (the most important first, at most 800 on screen); a **search** by ICAO/IATA code, name or city centres the map and adds the airport to the route.
 - **Airports**: hover card (plain-language weather, VFR procedures), weather dots (VFR, MVFR, IFR, LIFR), METAR and TAF decoded in plain language.
+- **Observed wind on the map**: at each METAR station, an arrow (where the wind is blowing to), speed and gusts in knots, a circle filled with cloud cover, coloured by flight category.
 
 ### Preparing a route
 

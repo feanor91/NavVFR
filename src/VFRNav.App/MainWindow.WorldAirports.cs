@@ -74,7 +74,10 @@ public partial class MainWindow
         var selection = AirportDisplay.Select(candidates, VisibleBounds(), cell, AirportDisplay.DefaultCap, pinned);
         _shownAirports = selection.Shown;
 
-        _airportLayer.Features = selection.Shown.Select(AirportFeature).ToList();
+        // Là où le symbole de vent est dessiné, il remplace le point du terrain.
+        ApplyWindLayer();
+        var withWind = _windStations.Select(a => a.Ident).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        _airportLayer.Features = selection.Shown.Where(a => !withWind.Contains(a.Ident)).Select(AirportFeature).ToList();
         _airportLayer.DataHasChanged();
         FilterCount.Text = selection.Hidden > 0
             ? Loc.F("WorldAirports_terrains_affiches_sur_dans_cette", selection.Shown.Count, selection.InView, selection.Hidden, _airports.Count)

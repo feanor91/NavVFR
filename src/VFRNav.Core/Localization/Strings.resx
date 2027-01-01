@@ -1409,4 +1409,6 @@
   <data name="Ui_Nom" xml:space="preserve"><value>Nom</value></data>
   <data name="Ui_De_A" xml:space="preserve"><value>De → A</value></data>
   <data name="FlightSheetBuilder_Vol" xml:space="preserve"><value>Vol</value></data>
+  <data name="Ui_Vent_observe_sur_la_carte" xml:space="preserve"><value>Vent observé (METAR) sur la carte</value></data>
+  <data name="Ui_Legende_du_vent" xml:space="preserve"><value>Flèche : où va le vent ; chiffres en nœuds (G = rafales, VRB = direction variable). Cercle : nuages (vide = dégagé, quarts = de plus en plus couvert, plein = couvert, croix = ciel invisible, barre = non indiqué), couleur de la catégorie de vol. Zoomer si rien ne s'affiche.</value></data>
 </root>

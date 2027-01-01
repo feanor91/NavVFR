@@ -1409,4 +1409,6 @@
   <data name="Ui_Nom" xml:space="preserve"><value>Name</value></data>
   <data name="Ui_De_A" xml:space="preserve"><value>From → To</value></data>
   <data name="FlightSheetBuilder_Vol" xml:space="preserve"><value>Flight</value></data>
+  <data name="Ui_Vent_observe_sur_la_carte" xml:space="preserve"><value>Observed wind (METAR) on the map</value></data>
+  <data name="Ui_Legende_du_vent" xml:space="preserve"><value>Arrow: where the wind is blowing to; figures in knots (G = gusts, VRB = variable direction). Circle: clouds (empty = clear, quarters = increasingly covered, full = overcast, cross = sky obscured, bar = not reported), flight category colour. Zoom in if nothing shows.</value></data>
 </root>
