@@ -1417,4 +1417,21 @@
   <data name="Aloft_indisponible" xml:space="preserve"><value>Wind aloft unavailable: {0}</value></data>
   <data name="Aloft_pas_de_valeur" xml:space="preserve"><value>no value at that time</value></data>
   <data name="Aloft_Modele_GFS" xml:space="preserve"><value>GFS forecast (Open-Meteo) for {0} UTC</value></data>
+  <data name="Ui_Message_SIGMET_brut" xml:space="preserve"><value>Also show the raw message</value></data>
+  <data name="SigmetPlain_Annule" xml:space="preserve"><value>Message cancelled.</value></data>
+  <data name="SigmetPlain_Observe" xml:space="preserve"><value>Phenomenon observed{0}.</value></data>
+  <data name="SigmetPlain_Prevu" xml:space="preserve"><value>Phenomenon forecast{0}.</value></data>
+  <data name="SigmetPlain_a" xml:space="preserve"><value> at {0} UTC</value></data>
+  <data name="SigmetPlain_Toute_la_region" xml:space="preserve"><value>Covers the whole flight information region (FIR).</value></data>
+  <data name="SigmetPlain_Zone_dessinee" xml:space="preserve"><value>Covers the area drawn on the map.</value></data>
+  <data name="SigmetPlain_Immobile" xml:space="preserve"><value>The area is stationary.</value></data>
+  <data name="SigmetPlain_Se_deplace" xml:space="preserve"><value>Moving towards: {0}, at {1} {2}.</value></data>
+  <data name="SigmetPlain_Se_renforce" xml:space="preserve"><value>Intensifying.</value></data>
+  <data name="SigmetPlain_Faiblit" xml:space="preserve"><value>Weakening.</value></data>
+  <data name="SigmetPlain_Stable" xml:space="preserve"><value>No change in intensity.</value></data>
+  <data name="SigmetPlain_Conseil_orages" xml:space="preserve"><value>Keep well clear: turbulence, hail, icing and lightning.</value></data>
+  <data name="SigmetPlain_Conseil_turbulence" xml:space="preserve"><value>Violent jolts possible: fasten belts, avoid the area or change altitude.</value></data>
+  <data name="SigmetPlain_Conseil_givrage" xml:space="preserve"><value>Ice can build up quickly on the airframe: avoid without anti-icing.</value></data>
+  <data name="SigmetPlain_Conseil_ondes" xml:space="preserve"><value>Strong updrafts and downdrafts near mountains: keep a margin.</value></data>
+  <data name="SigmetPlain_Conseil_cendres" xml:space="preserve"><value>Hazardous to engines: do not fly through.</value></data>
 </root>

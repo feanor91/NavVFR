@@ -80,9 +80,15 @@ public static class SigmetParser
                 if (areas.Count == 0) continue;
                 if (!TryTime(e, "validTimeFrom", out var from) || !TryTime(e, "validTimeTo", out var to)) continue;
 
+                // Le service laisse parfois les niveaux vides alors que le message les donne.
+                double? bottom = Number(e, "base"), top = Number(e, "top");
+                var written = SigmetPlain.Levels(Text(e, "rawSigmet"));
+                bottom ??= written.BaseFt;
+                top ??= written.TopFt;
+
                 result.Add(new Sigmet(
                     Text(e, "firId") ?? Text(e, "icaoId") ?? "", Text(e, "firName") ?? "", Text(e, "seriesId") ?? "",
-                    Text(e, "hazard") ?? "", Text(e, "qualifier"), from, to, Number(e, "base"), Number(e, "top"), areas, Text(e, "rawSigmet")));
+                    Text(e, "hazard") ?? "", Text(e, "qualifier"), from, to, bottom, top, areas, Text(e, "rawSigmet")));
             }
             return result;
         }

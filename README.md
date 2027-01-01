@@ -76,6 +76,7 @@ Le panneau de gauche a quatre parties : **Commun** (notes du point, calcul du pl
 - **SIGMET sur la carte** (panneau Paramètres) : les zones de phénomènes dangereux en vigueur (orages, turbulence, givrage, ondes orographiques, cendres volcaniques, cyclones), une couleur par phénomène, avec infobulle au survol (niveaux, validité, message). Un contour plein et épais signale ceux qui traversent la route, et une ligne apparaît dans la vérification de la route. Option « seulement à mon altitude ».
 - **Finale ILS indicative** (route IFR, France) : quand la piste d'arrivée a un ILS dans l'export du SIA, la route reçoit l'interception de l'axe à 10 NM puis la finale à 5 NM sur la pente de l'ILS, avec leurs altitudes (profil de descente) et une note (indicatif, fréquence, QDM, pente, catégorie) reprise sur la feuille de route. Ce n'est pas la procédure d'approche publiée : ses points, altitudes et minima ne sont pas dans les données du SIA.
 - **SIGMET sur la feuille de route** : les messages SIGMET en vigueur (aviationweather.gov) qui traversent la route sont listés avec leur phénomène, leurs niveaux, leur validité et leur position par rapport à ton altitude prévue.
+- **SIGMET en clair** : observé ou prévu, déplacement, évolution et précaution à prendre ; message brut en option.
 - **Suivi de l'avion en direct** (SimConnect) : un avion dessiné sur la carte, qui suit le cap.
 
 ## Où sont les données

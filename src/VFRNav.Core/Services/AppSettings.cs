@@ -75,6 +75,7 @@ public sealed class AppSettings
     public bool IfrIlsApproach { get; set; } = true;
     public double SigmetOpacity { get; set; } = 0.7;
     public bool SigmetAltitudeOnly { get; set; }
+    public bool SigmetShowRaw { get; set; }
     public bool ShowCloudCover { get; set; }
     public bool ShowCloudTops { get; set; }
     public double CloudCoverOpacity { get; set; } = 0.5;

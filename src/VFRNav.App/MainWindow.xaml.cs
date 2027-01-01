@@ -225,6 +225,7 @@ public partial class MainWindow : Window
         _settings.ShowSigmet = SigmetCheck.IsChecked == true;
         _settings.SigmetOpacity = SigmetOpacitySlider.Value;
         _settings.SigmetAltitudeOnly = SigmetAltCheck.IsChecked == true;
+        _settings.SigmetShowRaw = SigmetRawCheck.IsChecked == true;
         _settings.ShowRadar = RadarCheck.IsChecked == true;
         _settings.ShowCloudCover = CloudCoverCheck.IsChecked == true;
         _settings.ShowCloudTops = CloudTopsCheck.IsChecked == true;

@@ -87,7 +87,7 @@ public static class SigmetPresentation
     }
 
     /// <summary>Titre et lignes de l'infobulle d'un SIGMET.</summary>
-    public static (string Title, IReadOnlyList<string> Lines) TipText(Sigmet s, DateTimeOffset now)
+    public static (string Title, IReadOnlyList<string> Lines) TipText(Sigmet s, DateTimeOffset now, bool showRaw = false)
     {
         string fir = s.FirName.Trim().Length > 0 ? s.FirName.Trim() : s.FirId;
         var lines = new List<string>
@@ -96,7 +96,8 @@ public static class SigmetPresentation
             Loc.Get("SigmetPresentation_Niveaux") + LevelRange(s),
             Loc.Get("SigmetPresentation_Validite") + ValidityText(s, now),
         };
-        if (s.RawText is { Length: > 0 } raw) lines.Add(RawOneLine(raw));
+        lines.AddRange(SigmetPlain.Explain(s));
+        if (showRaw && s.RawText is { Length: > 0 } raw) lines.Add(RawOneLine(raw));
         return (s.Description, lines);
     }
 

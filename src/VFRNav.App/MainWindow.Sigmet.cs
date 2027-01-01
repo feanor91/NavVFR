@@ -34,6 +34,7 @@ public partial class MainWindow
     {
         SigmetCheck.IsChecked = _settings.ShowSigmet;
         SigmetAltCheck.IsChecked = _settings.SigmetAltitudeOnly;
+        SigmetRawCheck.IsChecked = _settings.SigmetShowRaw;
         SigmetOpacitySlider.Value = Math.Clamp(_settings.SigmetOpacity, 0.1, 1);
         _sigmetLayer.Opacity = SigmetOpacitySlider.Value;
         BuildSigmetLegend();
@@ -185,7 +186,7 @@ public partial class MainWindow
         foreach (var s in hits.Take(MaxSigmetsInTip))
         {
             if (TipText.Inlines.Count > 0) TipText.Inlines.Add(new System.Windows.Documents.LineBreak());
-            var (title, lines) = SigmetPresentation.TipText(s, now);
+            var (title, lines) = SigmetPresentation.TipText(s, now, SigmetRawCheck.IsChecked == true);
             TipText.Inlines.Add(new System.Windows.Documents.Run("SIGMET · " + title) { FontWeight = FontWeights.Bold });
             foreach (string line in lines)
             {

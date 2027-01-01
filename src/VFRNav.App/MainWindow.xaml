@@ -273,6 +273,7 @@
                 </DockPanel>
                 <CheckBox x:Name="SigmetAltCheck" Content="{local:Tr Ui_Seulement_a_mon_altitude}" Margin="18,0,0,4" Foreground="#E8EEFC" Click="Sigmet_Click"
                           ToolTip="{local:Tr Ui_Masque_les_SIGMET_dont_la}"/>
+                <CheckBox x:Name="SigmetRawCheck" Content="{local:Tr Ui_Message_SIGMET_brut}" Margin="18,0,0,4" Foreground="#E8EEFC"/>
                 <TextBlock x:Name="SigmetInfo" Style="{StaticResource Label}" TextWrapping="Wrap"/>
                 <TextBlock x:Name="WeatherInfo" Style="{StaticResource Label}" TextWrapping="Wrap"/>
                 <TextBlock Style="{StaticResource Label}" TextWrapping="Wrap">

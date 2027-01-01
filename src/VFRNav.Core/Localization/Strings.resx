@@ -1417,4 +1417,21 @@
   <data name="Aloft_indisponible" xml:space="preserve"><value>Vent en altitude indisponible : {0}</value></data>
   <data name="Aloft_pas_de_valeur" xml:space="preserve"><value>pas de valeur à cette heure</value></data>
   <data name="Aloft_Modele_GFS" xml:space="preserve"><value>Prévision GFS (Open-Meteo) pour le {0} UTC</value></data>
+  <data name="Ui_Message_SIGMET_brut" xml:space="preserve"><value>Afficher aussi le message brut</value></data>
+  <data name="SigmetPlain_Annule" xml:space="preserve"><value>Message annulé.</value></data>
+  <data name="SigmetPlain_Observe" xml:space="preserve"><value>Phénomène observé{0}.</value></data>
+  <data name="SigmetPlain_Prevu" xml:space="preserve"><value>Phénomène prévu{0}.</value></data>
+  <data name="SigmetPlain_a" xml:space="preserve"><value> à {0} UTC</value></data>
+  <data name="SigmetPlain_Toute_la_region" xml:space="preserve"><value>Concerne toute la région de contrôle (FIR).</value></data>
+  <data name="SigmetPlain_Zone_dessinee" xml:space="preserve"><value>Concerne la zone dessinée sur la carte.</value></data>
+  <data name="SigmetPlain_Immobile" xml:space="preserve"><value>La zone ne se déplace pas.</value></data>
+  <data name="SigmetPlain_Se_deplace" xml:space="preserve"><value>Se déplace vers : {0}, à {1} {2}.</value></data>
+  <data name="SigmetPlain_Se_renforce" xml:space="preserve"><value>S'intensifie.</value></data>
+  <data name="SigmetPlain_Faiblit" xml:space="preserve"><value>Faiblit.</value></data>
+  <data name="SigmetPlain_Stable" xml:space="preserve"><value>Intensité stable.</value></data>
+  <data name="SigmetPlain_Conseil_orages" xml:space="preserve"><value>À éviter largement : turbulence, grêle, givrage et foudre.</value></data>
+  <data name="SigmetPlain_Conseil_turbulence" xml:space="preserve"><value>Secousses violentes possibles : attacher les ceintures, éviter la zone ou changer d'altitude.</value></data>
+  <data name="SigmetPlain_Conseil_givrage" xml:space="preserve"><value>La glace peut se former vite sur la cellule : éviter sans antigivrage.</value></data>
+  <data name="SigmetPlain_Conseil_ondes" xml:space="preserve"><value>Fortes montées et descentes près des reliefs : garder de la marge.</value></data>
+  <data name="SigmetPlain_Conseil_cendres" xml:space="preserve"><value>Danger pour les moteurs : ne pas traverser.</value></data>
 </root>

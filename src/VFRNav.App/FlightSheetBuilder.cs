@@ -423,8 +423,10 @@ public static class FlightSheetBuilder
                 highlight: inside.Contains));
 
             foreach (var r in report.OnRoute)
-                if (r.Sigmet.RawText is { Length: > 0 } raw)
-                    doc.Blocks.Add(Small($"{r.Sigmet.FirId} {r.Sigmet.SeriesId} : " + SigmetText(raw)));
+            {
+                doc.Blocks.Add(Small($"{r.Sigmet.FirId} {r.Sigmet.SeriesId} : " + string.Join(" ", SigmetPlain.Explain(r.Sigmet))));
+                if (r.Sigmet.RawText is { Length: > 0 } raw) doc.Blocks.Add(Small(SigmetText(raw)));
+            }
         }
 
         doc.Blocks.Add(Small(Loc.F("FlightSheetBuilder_SIGMET_consultes_le_UTC_aviationweather", report.At.UtcDateTime.ToString("dd/MM/yyyy HH:mm", Fr))

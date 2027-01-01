@@ -216,13 +216,14 @@ public class SigmetPresentationTests
     [Fact]
     public void Tip_text_has_the_phenomenon_as_title_then_fir_levels_validity_and_message()
     {
-        var (title, lines) = SigmetPresentation.TipText(Make(), Now);
+        var (title, lines) = SigmetPresentation.TipText(Make(), Now, showRaw: true);
 
         Assert.Equal("Orages noyés dans les nuages", title);
         Assert.Contains("LFMM MARSEILLE · série T02", lines[0]);
         Assert.Equal("Niveaux : SFC → FL350", lines[1]);
         Assert.StartsWith("Validité : 05:00", lines[2]);
-        Assert.Equal(4, lines.Count);
+        Assert.Equal(SigmetPresentation.RawOneLine(Make().RawText!), lines[^1]);
+        Assert.DoesNotContain(lines[^1], SigmetPresentation.TipText(Make(), Now).Lines);
     }
 
     [Fact]
