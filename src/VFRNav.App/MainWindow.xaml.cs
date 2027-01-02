@@ -152,10 +152,11 @@ public partial class MainWindow : Window
         MapControl.PreviewMouseLeftButtonDown += OnDragStart;
         MapControl.PreviewMouseMove += OnDragMove;
         MapControl.PreviewMouseLeftButtonUp += OnDragEnd;
-        MapControl.MouseLeave += (_, _) => HideTip();
-        MapControl.MouseDown += (_, _) => HideTip();
-        MapControl.MouseWheel += (_, _) => HideTip();
+        MapControl.MouseLeave += (_, _) => { HideTip(); CancelHoverChart(); };
+        MapControl.MouseDown += (_, _) => { HideTip(); CancelHoverChart(); };
+        MapControl.MouseWheel += (_, _) => { HideTip(); CancelHoverChart(); };
         _tipTimer.Tick += (_, _) => ShowTip();
+        _chartHoverTimer.Tick += (_, _) => ShowHoveredChart();
         _viewTimer.Tick += (_, _) => ViewTick();
         _viewTimer.Start();
         InitLive();
@@ -830,6 +831,7 @@ public partial class MainWindow
     private void OnMapMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
     {
         _mouse = e.GetPosition(MapControl);
+        TrackHoverChart(e.LeftButton == System.Windows.Input.MouseButtonState.Released);
         // La fiche d'un terrain reste affichée tant que le pointeur est dessus (pour pouvoir la lire).
         if (_airportTip is { } shown && MapTip.Visibility == Visibility.Visible
             && Distance(_mouse, ToScreen(shown.Lon, shown.Lat)) <= AirportHoverPx) return;
@@ -1266,6 +1268,36 @@ public partial class MainWindow
 
         if (FollowCheck.IsChecked == true) MapControl.Map.Navigator.CenterOn(new MPoint(x, y));
         MapControl.Refresh();
+    }
+}
+
+// ---------- Carte VAC du terrain survolé, quand le lecteur est ouvert ----------
+public partial class MainWindow
+{
+    private readonly System.Windows.Threading.DispatcherTimer _chartHoverTimer = new() { Interval = TimeSpan.FromSeconds(2) };
+    private string? _chartHoverIcao;
+
+    /// <summary>Le délai court tant que le pointeur reste sur le même terrain : le bouger un peu ne le relance pas.</summary>
+    private void TrackHoverChart(bool buttonReleased)
+    {
+        string? icao = _vacVisible && buttonReleased ? AirportAt(_mouse)?.Ident : null;
+        if (icao == _chartHoverIcao) return;
+        CancelHoverChart();
+        _chartHoverIcao = icao;
+        if (icao is not null) _chartHoverTimer.Start();
+    }
+
+    private void CancelHoverChart()
+    {
+        _chartHoverTimer.Stop();
+        _chartHoverIcao = null;
+    }
+
+    private void ShowHoveredChart()
+    {
+        _chartHoverTimer.Stop(); // l'identifiant reste mémorisé : un seul affichage par survol
+        if (!_vacVisible || _chartHoverIcao is not { } icao || icao == _shown?.Icao) return; // déjà affiché : on garde page et zoom
+        if (_aerodromes?.Find(icao)?.ChartPath is not null) ShowAerodrome(icao);
     }
 }
 
